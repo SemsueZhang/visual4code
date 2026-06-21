@@ -1,0 +1,135 @@
+{
+  "title": "二叉树 (Binary Tree)",
+  "layoutHint": "tree_top_down",
+  "code": "#include <stdlib.h>\n\ntypedef struct TreeNode {\n    int value;\n    struct TreeNode* left;\n    struct TreeNode* right;\n} TreeNode;\n\nTreeNode* createNode(int val) {\n    TreeNode* node = (TreeNode*)malloc(sizeof(TreeNode));\n    node->value = val;\n    node->left = NULL;\n    node->right = NULL;\n    return node;\n}\n\nint main() {\n    TreeNode* root = createNode(1);\n    root->left = createNode(2);\n    root->right = createNode(3);\n    root->left->left = createNode(4);\n    root->left->right = createNode(5);\n    root->right->left = createNode(6);\n    root->right->right = createNode(7);\n    return 0;\n}",
+  "trace": [
+    {
+      "line": 18,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "创建根节点 root = createNode(1)",
+      "stack": {
+        "root": { "kind": "pointer", "targetType": "TreeNode", "targetId": 3001 }
+      },
+      "heap": {
+        "3001": { "id": 3001, "typeName": "TreeNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 1 } },
+          { "name": "left", "value": { "kind": "NULL" } },
+          { "name": "right", "value": { "kind": "NULL" } }
+        ]}
+      },
+      "stdout": ""
+    },
+    {
+      "line": 20,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "root 的左孩子为 2，右孩子为 3",
+      "stack": {
+        "root": { "kind": "pointer", "targetType": "TreeNode", "targetId": 3001 }
+      },
+      "heap": {
+        "3001": { "id": 3001, "typeName": "TreeNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 1 } },
+          { "name": "left", "value": { "kind": "pointer", "targetType": "TreeNode", "targetId": 3002 } },
+          { "name": "right", "value": { "kind": "pointer", "targetType": "TreeNode", "targetId": 3003 } }
+        ]},
+        "3002": { "id": 3002, "typeName": "TreeNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 2 } },
+          { "name": "left", "value": { "kind": "NULL" } },
+          { "name": "right", "value": { "kind": "NULL" } }
+        ]},
+        "3003": { "id": 3003, "typeName": "TreeNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 3 } },
+          { "name": "left", "value": { "kind": "NULL" } },
+          { "name": "right", "value": { "kind": "NULL" } }
+        ]}
+      },
+      "stdout": ""
+    },
+    {
+      "line": 22,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "节点 2 的左孩子为 4，右孩子为 5",
+      "stack": {
+        "root": { "kind": "pointer", "targetType": "TreeNode", "targetId": 3001 }
+      },
+      "heap": {
+        "3001": { "id": 3001, "typeName": "TreeNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 1 } },
+          { "name": "left", "value": { "kind": "pointer", "targetType": "TreeNode", "targetId": 3002 } },
+          { "name": "right", "value": { "kind": "pointer", "targetType": "TreeNode", "targetId": 3003 } }
+        ]},
+        "3002": { "id": 3002, "typeName": "TreeNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 2 } },
+          { "name": "left", "value": { "kind": "pointer", "targetType": "TreeNode", "targetId": 3004 } },
+          { "name": "right", "value": { "kind": "pointer", "targetType": "TreeNode", "targetId": 3005 } }
+        ]},
+        "3003": { "id": 3003, "typeName": "TreeNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 3 } },
+          { "name": "left", "value": { "kind": "NULL" } },
+          { "name": "right", "value": { "kind": "NULL" } }
+        ]},
+        "3004": { "id": 3004, "typeName": "TreeNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 4 } },
+          { "name": "left", "value": { "kind": "NULL" } },
+          { "name": "right", "value": { "kind": "NULL" } }
+        ]},
+        "3005": { "id": 3005, "typeName": "TreeNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 5 } },
+          { "name": "left", "value": { "kind": "NULL" } },
+          { "name": "right", "value": { "kind": "NULL" } }
+        ]}
+      },
+      "stdout": ""
+    },
+    {
+      "line": 24,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "节点 3 的左孩子为 6，右孩子为 7，满二叉树完成",
+      "stack": {
+        "root": { "kind": "pointer", "targetType": "TreeNode", "targetId": 3001 }
+      },
+      "heap": {
+        "3001": { "id": 3001, "typeName": "TreeNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 1 } },
+          { "name": "left", "value": { "kind": "pointer", "targetType": "TreeNode", "targetId": 3002 } },
+          { "name": "right", "value": { "kind": "pointer", "targetType": "TreeNode", "targetId": 3003 } }
+        ]},
+        "3002": { "id": 3002, "typeName": "TreeNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 2 } },
+          { "name": "left", "value": { "kind": "pointer", "targetType": "TreeNode", "targetId": 3004 } },
+          { "name": "right", "value": { "kind": "pointer", "targetType": "TreeNode", "targetId": 3005 } }
+        ]},
+        "3003": { "id": 3003, "typeName": "TreeNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 3 } },
+          { "name": "left", "value": { "kind": "pointer", "targetType": "TreeNode", "targetId": 3006 } },
+          { "name": "right", "value": { "kind": "pointer", "targetType": "TreeNode", "targetId": 3007 } }
+        ]},
+        "3004": { "id": 3004, "typeName": "TreeNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 4 } },
+          { "name": "left", "value": { "kind": "NULL" } },
+          { "name": "right", "value": { "kind": "NULL" } }
+        ]},
+        "3005": { "id": 3005, "typeName": "TreeNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 5 } },
+          { "name": "left", "value": { "kind": "NULL" } },
+          { "name": "right", "value": { "kind": "NULL" } }
+        ]},
+        "3006": { "id": 3006, "typeName": "TreeNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 6 } },
+          { "name": "left", "value": { "kind": "NULL" } },
+          { "name": "right", "value": { "kind": "NULL" } }
+        ]},
+        "3007": { "id": 3007, "typeName": "TreeNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 7 } },
+          { "name": "left", "value": { "kind": "NULL" } },
+          { "name": "right", "value": { "kind": "NULL" } }
+        ]}
+      },
+      "stdout": ""
+    }
+  ]
+}

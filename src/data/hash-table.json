@@ -1,0 +1,206 @@
+{
+  "title": "哈希表 (Hash Table - 链地址法)",
+  "layoutHint": "hash_table_grid",
+  "code": "#include <stdlib.h>\n#include <stdio.h>\n\ntypedef struct Entry {\n    int key;\n    int value;\n    struct Entry* next;\n} Entry;\n\n#define SIZE 7\nEntry* table[SIZE] = {NULL};\n\nvoid put(int key, int val) {\n    int idx = key % SIZE;\n    Entry* e = (Entry*)malloc(sizeof(Entry));\n    e->key = key; e->value = val; e->next = table[idx];\n    table[idx] = e;\n}\n\nint main() {\n    put(10, 100);\n    put(17, 200);\n    put(24, 300);\n    put(3, 400);\n    return 0;\n}",
+  "trace": [
+    {
+      "line": 20,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "初始化哈希表（大小 7，链地址法）",
+      "stack": {
+        "table": {
+          "kind": "array",
+          "typeName": "Entry*[7]",
+          "elements": [
+            { "kind": "NULL" }, { "kind": "NULL" }, { "kind": "NULL" },
+            { "kind": "NULL" }, { "kind": "NULL" }, { "kind": "NULL" },
+            { "kind": "NULL" }
+          ]
+        }
+      },
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 21,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "put(10, 100): 10 % 7 = 3，插入 bucket[3]",
+      "stack": {
+        "table": {
+          "kind": "array",
+          "typeName": "Entry*[7]",
+          "elements": [
+            { "kind": "NULL" }, { "kind": "NULL" }, { "kind": "NULL" },
+            { "kind": "pointer", "targetType": "Entry", "targetId": 6001 },
+            { "kind": "NULL" }, { "kind": "NULL" }, { "kind": "NULL" }
+          ]
+        }
+      },
+      "heap": {
+        "6001": {
+          "id": 6001,
+          "typeName": "Entry",
+          "layoutHint": "hash_table_grid",
+          "fields": [
+            { "name": "key", "value": { "kind": "int", "value": 10 } },
+            { "name": "value", "value": { "kind": "int", "value": 100 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 22,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "put(17, 200): 17 % 7 = 3，插入 bucket[3]（头插）",
+      "stack": {
+        "table": {
+          "kind": "array",
+          "typeName": "Entry*[7]",
+          "elements": [
+            { "kind": "NULL" }, { "kind": "NULL" }, { "kind": "NULL" },
+            { "kind": "pointer", "targetType": "Entry", "targetId": 6002 },
+            { "kind": "NULL" }, { "kind": "NULL" }, { "kind": "NULL" }
+          ]
+        }
+      },
+      "heap": {
+        "6001": {
+          "id": 6001,
+          "typeName": "Entry",
+          "layoutHint": "hash_table_grid",
+          "fields": [
+            { "name": "key", "value": { "kind": "int", "value": 10 } },
+            { "name": "value", "value": { "kind": "int", "value": 100 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        },
+        "6002": {
+          "id": 6002,
+          "typeName": "Entry",
+          "layoutHint": "hash_table_grid",
+          "fields": [
+            { "name": "key", "value": { "kind": "int", "value": 17 } },
+            { "name": "value", "value": { "kind": "int", "value": 200 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "Entry", "targetId": 6001 } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 23,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "put(24, 300): 24 % 7 = 3，插入 bucket[3]",
+      "stack": {
+        "table": {
+          "kind": "array",
+          "typeName": "Entry*[7]",
+          "elements": [
+            { "kind": "NULL" }, { "kind": "NULL" }, { "kind": "NULL" },
+            { "kind": "pointer", "targetType": "Entry", "targetId": 6003 },
+            { "kind": "NULL" }, { "kind": "NULL" }, { "kind": "NULL" }
+          ]
+        }
+      },
+      "heap": {
+        "6001": {
+          "id": 6001,
+          "typeName": "Entry",
+          "layoutHint": "hash_table_grid",
+          "fields": [
+            { "name": "key", "value": { "kind": "int", "value": 10 } },
+            { "name": "value", "value": { "kind": "int", "value": 100 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        },
+        "6002": {
+          "id": 6002,
+          "typeName": "Entry",
+          "layoutHint": "hash_table_grid",
+          "fields": [
+            { "name": "key", "value": { "kind": "int", "value": 17 } },
+            { "name": "value", "value": { "kind": "int", "value": 200 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "Entry", "targetId": 6001 } }
+          ]
+        },
+        "6003": {
+          "id": 6003,
+          "typeName": "Entry",
+          "layoutHint": "hash_table_grid",
+          "fields": [
+            { "name": "key", "value": { "kind": "int", "value": 24 } },
+            { "name": "value", "value": { "kind": "int", "value": 300 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "Entry", "targetId": 6002 } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 24,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "put(3, 400): 3 % 7 = 3，插入 bucket[3]",
+      "stack": {
+        "table": {
+          "kind": "array",
+          "typeName": "Entry*[7]",
+          "elements": [
+            { "kind": "NULL" }, { "kind": "NULL" }, { "kind": "NULL" },
+            { "kind": "pointer", "targetType": "Entry", "targetId": 6004 },
+            { "kind": "NULL" }, { "kind": "NULL" }, { "kind": "NULL" }
+          ]
+        }
+      },
+      "heap": {
+        "6001": {
+          "id": 6001,
+          "typeName": "Entry",
+          "layoutHint": "hash_table_grid",
+          "fields": [
+            { "name": "key", "value": { "kind": "int", "value": 10 } },
+            { "name": "value", "value": { "kind": "int", "value": 100 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        },
+        "6002": {
+          "id": 6002,
+          "typeName": "Entry",
+          "layoutHint": "hash_table_grid",
+          "fields": [
+            { "name": "key", "value": { "kind": "int", "value": 17 } },
+            { "name": "value", "value": { "kind": "int", "value": 200 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "Entry", "targetId": 6001 } }
+          ]
+        },
+        "6003": {
+          "id": 6003,
+          "typeName": "Entry",
+          "layoutHint": "hash_table_grid",
+          "fields": [
+            { "name": "key", "value": { "kind": "int", "value": 24 } },
+            { "name": "value", "value": { "kind": "int", "value": 300 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "Entry", "targetId": 6002 } }
+          ]
+        },
+        "6004": {
+          "id": 6004,
+          "typeName": "Entry",
+          "layoutHint": "hash_table_grid",
+          "fields": [
+            { "name": "key", "value": { "kind": "int", "value": 3 } },
+            { "name": "value", "value": { "kind": "int", "value": 400 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "Entry", "targetId": 6003 } }
+          ]
+        }
+      },
+      "stdout": ""
+    }
+  ]
+}

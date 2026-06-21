@@ -1,0 +1,187 @@
+{
+  "title": "图（邻接表）(Graph - Adjacency List)",
+  "layoutHint": "graph_force",
+  "code": "#include <stdlib.h>\n#include <stdio.h>\n\ntypedef struct Edge {\n    int target;\n    int weight;\n    struct Edge* next;\n} Edge;\n\ntypedef struct GNode {\n    int id;\n    int value;\n    Edge* adj;\n} GNode;\n\nint main() {\n    GNode nodes[4];\n    nodes[0].id = 0; nodes[0].value = 10; nodes[0].adj = NULL;\n    nodes[1].id = 1; nodes[1].value = 20; nodes[1].adj = NULL;\n    nodes[2].id = 2; nodes[2].value = 30; nodes[2].adj = NULL;\n    nodes[3].id = 3; nodes[3].value = 40; nodes[3].adj = NULL;\n\n    Edge* e1 = (Edge*)malloc(sizeof(Edge));\n    e1->target = 1; e1->weight = 3;\n    e1->next = nodes[0].adj; nodes[0].adj = e1;\n    Edge* e2 = (Edge*)malloc(sizeof(Edge));\n    e2->target = 2; e2->weight = 1;\n    e2->next = nodes[0].adj; nodes[0].adj = e2;\n\n    Edge* e3 = (Edge*)malloc(sizeof(Edge));\n    e3->target = 2; e3->weight = 2;\n    e3->next = nodes[1].adj; nodes[1].adj = e3;\n    Edge* e4 = (Edge*)malloc(sizeof(Edge));\n    e4->target = 3; e4->weight = 4;\n    e4->next = nodes[2].adj; nodes[2].adj = e4;\n    Edge* e5 = (Edge*)malloc(sizeof(Edge));\n    e5->target = 0; e5->weight = 3;\n    e5->next = nodes[3].adj; nodes[3].adj = e5;\n\n    return 0;\n}",
+  "trace": [
+    {
+      "line": 21,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "声明 4 个图节点（GNode: id, value, adj链表）",
+      "stack": {
+        "nodes": {
+          "kind": "array",
+          "typeName": "GNode[4]",
+          "elements": [
+            { "kind": "struct", "typeName": "GNode", "fields": [
+              { "name": "id", "value": { "kind": "int", "value": 0 } },
+              { "name": "value", "value": { "kind": "int", "value": 10 } },
+              { "name": "adj", "value": { "kind": "NULL" } }
+            ]},
+            { "kind": "struct", "typeName": "GNode", "fields": [
+              { "name": "id", "value": { "kind": "int", "value": 1 } },
+              { "name": "value", "value": { "kind": "int", "value": 20 } },
+              { "name": "adj", "value": { "kind": "NULL" } }
+            ]},
+            { "kind": "struct", "typeName": "GNode", "fields": [
+              { "name": "id", "value": { "kind": "int", "value": 2 } },
+              { "name": "value", "value": { "kind": "int", "value": 30 } },
+              { "name": "adj", "value": { "kind": "NULL" } }
+            ]},
+            { "kind": "struct", "typeName": "GNode", "fields": [
+              { "name": "id", "value": { "kind": "int", "value": 3 } },
+              { "name": "value", "value": { "kind": "int", "value": 40 } },
+              { "name": "adj", "value": { "kind": "NULL" } }
+            ]}
+          ]
+        }
+      },
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 29,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "e1: 0→1(w=3), e2: 0→2(w=1)，node 0 的两条边添加完毕",
+      "stack": {
+        "nodes": {
+          "kind": "array",
+          "typeName": "GNode[4]",
+          "elements": [
+            { "kind": "struct", "typeName": "GNode", "fields": [
+              { "name": "id", "value": { "kind": "int", "value": 0 } },
+              { "name": "value", "value": { "kind": "int", "value": 10 } },
+              { "name": "adj", "value": { "kind": "pointer", "targetType": "Edge", "targetId": 7001 } }
+            ]},
+            { "kind": "struct", "typeName": "GNode", "fields": [
+              { "name": "id", "value": { "kind": "int", "value": 1 } },
+              { "name": "value", "value": { "kind": "int", "value": 20 } },
+              { "name": "adj", "value": { "kind": "NULL" } }
+            ]},
+            { "kind": "struct", "typeName": "GNode", "fields": [
+              { "name": "id", "value": { "kind": "int", "value": 2 } },
+              { "name": "value", "value": { "kind": "int", "value": 30 } },
+              { "name": "adj", "value": { "kind": "NULL" } }
+            ]},
+            { "kind": "struct", "typeName": "GNode", "fields": [
+              { "name": "id", "value": { "kind": "int", "value": 3 } },
+              { "name": "value", "value": { "kind": "int", "value": 40 } },
+              { "name": "adj", "value": { "kind": "NULL" } }
+            ]}
+          ]
+        }
+      },
+      "heap": {
+        "7001": {
+          "id": 7001,
+          "typeName": "Edge",
+          "layoutHint": "graph_force",
+          "fields": [
+            { "name": "target", "value": { "kind": "int", "value": 1 } },
+            { "name": "weight", "value": { "kind": "int", "value": 3 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "Edge", "targetId": 7002 } }
+          ]
+        },
+        "7002": {
+          "id": 7002,
+          "typeName": "Edge",
+          "layoutHint": "graph_force",
+          "fields": [
+            { "name": "target", "value": { "kind": "int", "value": 2 } },
+            { "name": "weight", "value": { "kind": "int", "value": 1 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 40,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "e3: 1→2(w=2), e4: 2→3(w=4), e5: 3→0(w=3)，完成带权图",
+      "stack": {
+        "nodes": {
+          "kind": "array",
+          "typeName": "GNode[4]",
+          "elements": [
+            { "kind": "struct", "typeName": "GNode", "fields": [
+              { "name": "id", "value": { "kind": "int", "value": 0 } },
+              { "name": "value", "value": { "kind": "int", "value": 10 } },
+              { "name": "adj", "value": { "kind": "pointer", "targetType": "Edge", "targetId": 7001 } }
+            ]},
+            { "kind": "struct", "typeName": "GNode", "fields": [
+              { "name": "id", "value": { "kind": "int", "value": 1 } },
+              { "name": "value", "value": { "kind": "int", "value": 20 } },
+              { "name": "adj", "value": { "kind": "pointer", "targetType": "Edge", "targetId": 7003 } }
+            ]},
+            { "kind": "struct", "typeName": "GNode", "fields": [
+              { "name": "id", "value": { "kind": "int", "value": 2 } },
+              { "name": "value", "value": { "kind": "int", "value": 30 } },
+              { "name": "adj", "value": { "kind": "pointer", "targetType": "Edge", "targetId": 7004 } }
+            ]},
+            { "kind": "struct", "typeName": "GNode", "fields": [
+              { "name": "id", "value": { "kind": "int", "value": 3 } },
+              { "name": "value", "value": { "kind": "int", "value": 40 } },
+              { "name": "adj", "value": { "kind": "pointer", "targetType": "Edge", "targetId": 7005 } }
+            ]}
+          ]
+        }
+      },
+      "heap": {
+        "7001": {
+          "id": 7001,
+          "typeName": "Edge",
+          "layoutHint": "graph_force",
+          "fields": [
+            { "name": "target", "value": { "kind": "int", "value": 1 } },
+            { "name": "weight", "value": { "kind": "int", "value": 3 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "Edge", "targetId": 7002 } }
+          ]
+        },
+        "7002": {
+          "id": 7002,
+          "typeName": "Edge",
+          "layoutHint": "graph_force",
+          "fields": [
+            { "name": "target", "value": { "kind": "int", "value": 2 } },
+            { "name": "weight", "value": { "kind": "int", "value": 1 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        },
+        "7003": {
+          "id": 7003,
+          "typeName": "Edge",
+          "layoutHint": "graph_force",
+          "fields": [
+            { "name": "target", "value": { "kind": "int", "value": 2 } },
+            { "name": "weight", "value": { "kind": "int", "value": 2 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        },
+        "7004": {
+          "id": 7004,
+          "typeName": "Edge",
+          "layoutHint": "graph_force",
+          "fields": [
+            { "name": "target", "value": { "kind": "int", "value": 3 } },
+            { "name": "weight", "value": { "kind": "int", "value": 4 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        },
+        "7005": {
+          "id": 7005,
+          "typeName": "Edge",
+          "layoutHint": "graph_force",
+          "fields": [
+            { "name": "target", "value": { "kind": "int", "value": 0 } },
+            { "name": "weight", "value": { "kind": "int", "value": 3 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    }
+  ]
+}

@@ -1,0 +1,443 @@
+{
+  "title": "双向链表 (Doubly Linked List)",
+  "layoutHint": "linked_list_horizontal",
+  "code": "#include <stdlib.h>\n\ntypedef struct DNode {\n    int value;\n    struct DNode* next;\n    struct DNode* prev;\n} DNode;\n\nDNode* head = NULL;\n\nvoid insertFront(int val) {\n    DNode* new_node = (DNode*)malloc(sizeof(DNode));\n    new_node->value = val;\n    new_node->next = head;\n    new_node->prev = NULL;\n    if (head != NULL) head->prev = new_node;\n    head = new_node;\n}\n\nint main() {\n    insertFront(10);\n    insertFront(20);\n    insertFront(30);\n    return 0;\n}",
+  "trace": [
+    {
+      "line": 20,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "main 函数开始，head = NULL",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "DNode", "targetId": null }
+      },
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 21,
+      "event": "call",
+      "funcName": "main",
+      "description": "调用 insertFront(10)",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "DNode", "targetId": null }
+      },
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 12,
+      "event": "step_line",
+      "funcName": "insertFront",
+      "description": "insertFront(10): 创建新节点",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "DNode", "targetId": null },
+        "val": { "kind": "int", "value": 10 },
+        "new_node": { "kind": "pointer", "targetType": "DNode", "targetId": 2001 }
+      },
+      "heap": {
+        "2001": {
+          "id": 2001,
+          "typeName": "DNode",
+          "layoutHint": "linked_list_horizontal",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 10 } },
+            { "name": "next", "value": { "kind": "NULL" } },
+            { "name": "prev", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 17,
+      "event": "step_line",
+      "funcName": "insertFront",
+      "description": "head = new_node，头部插入 10",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "DNode", "targetId": 2001 },
+        "val": { "kind": "int", "value": 10 },
+        "new_node": { "kind": "pointer", "targetType": "DNode", "targetId": 2001 }
+      },
+      "heap": {
+        "2001": {
+          "id": 2001,
+          "typeName": "DNode",
+          "layoutHint": "linked_list_horizontal",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 10 } },
+            { "name": "next", "value": { "kind": "NULL" } },
+            { "name": "prev", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 22,
+      "event": "call",
+      "funcName": "main",
+      "description": "调用 insertFront(20)",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "DNode", "targetId": 2001 }
+      },
+      "heap": {
+        "2001": {
+          "id": 2001,
+          "typeName": "DNode",
+          "layoutHint": "linked_list_horizontal",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 10 } },
+            { "name": "next", "value": { "kind": "NULL" } },
+            { "name": "prev", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 12,
+      "event": "step_line",
+      "funcName": "insertFront",
+      "description": "insertFront(20): 创建新节点",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "DNode", "targetId": 2001 },
+        "val": { "kind": "int", "value": 20 },
+        "new_node": { "kind": "pointer", "targetType": "DNode", "targetId": 2002 }
+      },
+      "heap": {
+        "2001": {
+          "id": 2001,
+          "typeName": "DNode",
+          "layoutHint": "linked_list_horizontal",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 10 } },
+            { "name": "next", "value": { "kind": "NULL" } },
+            { "name": "prev", "value": { "kind": "NULL" } }
+          ]
+        },
+        "2002": {
+          "id": 2002,
+          "typeName": "DNode",
+          "layoutHint": "linked_list_horizontal",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 20 } },
+            { "name": "next", "value": { "kind": "NULL" } },
+            { "name": "prev", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 14,
+      "event": "step_line",
+      "funcName": "insertFront",
+      "description": "new_node->next = head (指向 2001)",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "DNode", "targetId": 2001 },
+        "val": { "kind": "int", "value": 20 },
+        "new_node": { "kind": "pointer", "targetType": "DNode", "targetId": 2002 }
+      },
+      "heap": {
+        "2001": {
+          "id": 2001,
+          "typeName": "DNode",
+          "layoutHint": "linked_list_horizontal",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 10 } },
+            { "name": "next", "value": { "kind": "NULL" } },
+            { "name": "prev", "value": { "kind": "NULL" } }
+          ]
+        },
+        "2002": {
+          "id": 2002,
+          "typeName": "DNode",
+          "layoutHint": "linked_list_horizontal",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 20 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "DNode", "targetId": 2001 } },
+            { "name": "prev", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 16,
+      "event": "step_line",
+      "funcName": "insertFront",
+      "description": "head->prev = new_node，链接 prev 指针",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "DNode", "targetId": 2001 },
+        "val": { "kind": "int", "value": 20 },
+        "new_node": { "kind": "pointer", "targetType": "DNode", "targetId": 2002 }
+      },
+      "heap": {
+        "2001": {
+          "id": 2001,
+          "typeName": "DNode",
+          "layoutHint": "linked_list_horizontal",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 10 } },
+            { "name": "next", "value": { "kind": "NULL" } },
+            { "name": "prev", "value": { "kind": "pointer", "targetType": "DNode", "targetId": 2002 } }
+          ]
+        },
+        "2002": {
+          "id": 2002,
+          "typeName": "DNode",
+          "layoutHint": "linked_list_horizontal",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 20 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "DNode", "targetId": 2001 } },
+            { "name": "prev", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 17,
+      "event": "step_line",
+      "funcName": "insertFront",
+      "description": "head = new_node，链表: [20 ⇄ 10]",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "DNode", "targetId": 2002 },
+        "val": { "kind": "int", "value": 20 },
+        "new_node": { "kind": "pointer", "targetType": "DNode", "targetId": 2002 }
+      },
+      "heap": {
+        "2001": {
+          "id": 2001,
+          "typeName": "DNode",
+          "layoutHint": "linked_list_horizontal",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 10 } },
+            { "name": "next", "value": { "kind": "NULL" } },
+            { "name": "prev", "value": { "kind": "pointer", "targetType": "DNode", "targetId": 2002 } }
+          ]
+        },
+        "2002": {
+          "id": 2002,
+          "typeName": "DNode",
+          "layoutHint": "linked_list_horizontal",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 20 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "DNode", "targetId": 2001 } },
+            { "name": "prev", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 23,
+      "event": "call",
+      "funcName": "main",
+      "description": "调用 insertFront(30)",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "DNode", "targetId": 2002 }
+      },
+      "heap": {
+        "2001": {
+          "id": 2001,
+          "typeName": "DNode",
+          "layoutHint": "linked_list_horizontal",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 10 } },
+            { "name": "next", "value": { "kind": "NULL" } },
+            { "name": "prev", "value": { "kind": "pointer", "targetType": "DNode", "targetId": 2002 } }
+          ]
+        },
+        "2002": {
+          "id": 2002,
+          "typeName": "DNode",
+          "layoutHint": "linked_list_horizontal",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 20 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "DNode", "targetId": 2001 } },
+            { "name": "prev", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 12,
+      "event": "step_line",
+      "funcName": "insertFront",
+      "description": "insertFront(30): 创建新节点 value=30",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "DNode", "targetId": 2002 },
+        "val": { "kind": "int", "value": 30 },
+        "new_node": { "kind": "pointer", "targetType": "DNode", "targetId": 2003 }
+      },
+      "heap": {
+        "2001": {
+          "id": 2001,
+          "typeName": "DNode",
+          "layoutHint": "linked_list_horizontal",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 10 } },
+            { "name": "next", "value": { "kind": "NULL" } },
+            { "name": "prev", "value": { "kind": "pointer", "targetType": "DNode", "targetId": 2002 } }
+          ]
+        },
+        "2002": {
+          "id": 2002,
+          "typeName": "DNode",
+          "layoutHint": "linked_list_horizontal",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 20 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "DNode", "targetId": 2001 } },
+            { "name": "prev", "value": { "kind": "NULL" } }
+          ]
+        },
+        "2003": {
+          "id": 2003,
+          "typeName": "DNode",
+          "layoutHint": "linked_list_horizontal",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 30 } },
+            { "name": "next", "value": { "kind": "NULL" } },
+            { "name": "prev", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 14,
+      "event": "step_line",
+      "funcName": "insertFront",
+      "description": "new_node->next = head (指向 2002)",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "DNode", "targetId": 2002 },
+        "val": { "kind": "int", "value": 30 },
+        "new_node": { "kind": "pointer", "targetType": "DNode", "targetId": 2003 }
+      },
+      "heap": {
+        "2001": {
+          "id": 2001,
+          "typeName": "DNode",
+          "layoutHint": "linked_list_horizontal",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 10 } },
+            { "name": "next", "value": { "kind": "NULL" } },
+            { "name": "prev", "value": { "kind": "pointer", "targetType": "DNode", "targetId": 2002 } }
+          ]
+        },
+        "2002": {
+          "id": 2002,
+          "typeName": "DNode",
+          "layoutHint": "linked_list_horizontal",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 20 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "DNode", "targetId": 2001 } },
+            { "name": "prev", "value": { "kind": "NULL" } }
+          ]
+        },
+        "2003": {
+          "id": 2003,
+          "typeName": "DNode",
+          "layoutHint": "linked_list_horizontal",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 30 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "DNode", "targetId": 2002 } },
+            { "name": "prev", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 16,
+      "event": "step_line",
+      "funcName": "insertFront",
+      "description": "head->prev = new_node",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "DNode", "targetId": 2002 },
+        "val": { "kind": "int", "value": 30 },
+        "new_node": { "kind": "pointer", "targetType": "DNode", "targetId": 2003 }
+      },
+      "heap": {
+        "2001": {
+          "id": 2001,
+          "typeName": "DNode",
+          "layoutHint": "linked_list_horizontal",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 10 } },
+            { "name": "next", "value": { "kind": "NULL" } },
+            { "name": "prev", "value": { "kind": "pointer", "targetType": "DNode", "targetId": 2002 } }
+          ]
+        },
+        "2002": {
+          "id": 2002,
+          "typeName": "DNode",
+          "layoutHint": "linked_list_horizontal",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 20 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "DNode", "targetId": 2001 } },
+            { "name": "prev", "value": { "kind": "pointer", "targetType": "DNode", "targetId": 2003 } }
+          ]
+        },
+        "2003": {
+          "id": 2003,
+          "typeName": "DNode",
+          "layoutHint": "linked_list_horizontal",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 30 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "DNode", "targetId": 2002 } },
+            { "name": "prev", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 17,
+      "event": "step_line",
+      "funcName": "insertFront",
+      "description": "head = new_node(2003)，最终双向链表: [30 ⇄ 20 ⇄ 10]",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "DNode", "targetId": 2003 },
+        "val": { "kind": "int", "value": 30 },
+        "new_node": { "kind": "pointer", "targetType": "DNode", "targetId": 2003 }
+      },
+      "heap": {
+        "2001": {
+          "id": 2001,
+          "typeName": "DNode",
+          "layoutHint": "linked_list_horizontal",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 10 } },
+            { "name": "next", "value": { "kind": "NULL" } },
+            { "name": "prev", "value": { "kind": "pointer", "targetType": "DNode", "targetId": 2002 } }
+          ]
+        },
+        "2002": {
+          "id": 2002,
+          "typeName": "DNode",
+          "layoutHint": "linked_list_horizontal",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 20 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "DNode", "targetId": 2001 } },
+            { "name": "prev", "value": { "kind": "pointer", "targetType": "DNode", "targetId": 2003 } }
+          ]
+        },
+        "2003": {
+          "id": 2003,
+          "typeName": "DNode",
+          "layoutHint": "linked_list_horizontal",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 30 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "DNode", "targetId": 2002 } },
+            { "name": "prev", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    }
+  ]
+}

@@ -1,0 +1,399 @@
+{
+  "title": "二叉搜索树 (Binary Search Tree)",
+  "layoutHint": "tree_top_down",
+  "code": "#include <stdlib.h>\n\ntypedef struct BSTNode {\n    int value;\n    struct BSTNode* left;\n    struct BSTNode* right;\n} BSTNode;\n\nBSTNode* insert(BSTNode* root, int val) {\n    if (root == NULL) {\n        BSTNode* node = (BSTNode*)malloc(sizeof(BSTNode));\n        node->value = val;\n        node->left = NULL;\n        node->right = NULL;\n        return node;\n    }\n    if (val < root->value)\n        root->left = insert(root->left, val);\n    else\n        root->right = insert(root->right, val);\n    return root;\n}\n\nint main() {\n    BSTNode* root = NULL;\n    root = insert(root, 5);\n    root = insert(root, 3);\n    root = insert(root, 7);\n    root = insert(root, 2);\n    root = insert(root, 6);\n    root = insert(root, 1);\n    root = insert(root, 8);\n    return 0;\n}",
+  "trace": [
+    {
+      "line": 25,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "初始化 root = NULL",
+      "stack": {
+        "root": { "kind": "NULL" }
+      },
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 26,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "insert(root, 5): 插入根节点 5",
+      "stack": {
+        "root": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4001 }
+      },
+      "heap": {
+        "4001": {
+          "id": 4001,
+          "typeName": "BSTNode",
+          "layoutHint": "tree_top_down",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 5 } },
+            { "name": "left", "value": { "kind": "NULL" } },
+            { "name": "right", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 27,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "insert(root, 3): 3 < 5，插入左子树",
+      "stack": {
+        "root": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4001 }
+      },
+      "heap": {
+        "4001": {
+          "id": 4001,
+          "typeName": "BSTNode",
+          "layoutHint": "tree_top_down",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 5 } },
+            { "name": "left", "value": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4002 } },
+            { "name": "right", "value": { "kind": "NULL" } }
+          ]
+        },
+        "4002": {
+          "id": 4002,
+          "typeName": "BSTNode",
+          "layoutHint": "tree_top_down",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 3 } },
+            { "name": "left", "value": { "kind": "NULL" } },
+            { "name": "right", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 28,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "insert(root, 7): 7 > 5，插入右子树",
+      "stack": {
+        "root": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4001 }
+      },
+      "heap": {
+        "4001": {
+          "id": 4001,
+          "typeName": "BSTNode",
+          "layoutHint": "tree_top_down",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 5 } },
+            { "name": "left", "value": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4002 } },
+            { "name": "right", "value": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4003 } }
+          ]
+        },
+        "4002": {
+          "id": 4002,
+          "typeName": "BSTNode",
+          "layoutHint": "tree_top_down",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 3 } },
+            { "name": "left", "value": { "kind": "NULL" } },
+            { "name": "right", "value": { "kind": "NULL" } }
+          ]
+        },
+        "4003": {
+          "id": 4003,
+          "typeName": "BSTNode",
+          "layoutHint": "tree_top_down",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 7 } },
+            { "name": "left", "value": { "kind": "NULL" } },
+            { "name": "right", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 29,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "insert(root, 2): 2 < 5 → 左 → 2 < 3，插入 3 的左子树",
+      "stack": {
+        "root": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4001 }
+      },
+      "heap": {
+        "4001": {
+          "id": 4001,
+          "typeName": "BSTNode",
+          "layoutHint": "tree_top_down",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 5 } },
+            { "name": "left", "value": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4002 } },
+            { "name": "right", "value": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4003 } }
+          ]
+        },
+        "4002": {
+          "id": 4002,
+          "typeName": "BSTNode",
+          "layoutHint": "tree_top_down",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 3 } },
+            { "name": "left", "value": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4004 } },
+            { "name": "right", "value": { "kind": "NULL" } }
+          ]
+        },
+        "4003": {
+          "id": 4003,
+          "typeName": "BSTNode",
+          "layoutHint": "tree_top_down",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 7 } },
+            { "name": "left", "value": { "kind": "NULL" } },
+            { "name": "right", "value": { "kind": "NULL" } }
+          ]
+        },
+        "4004": {
+          "id": 4004,
+          "typeName": "BSTNode",
+          "layoutHint": "tree_top_down",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 2 } },
+            { "name": "left", "value": { "kind": "NULL" } },
+            { "name": "right", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 30,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "insert(root, 6): 6 > 5 → 右 → 6 < 7，插入 7 的左子树",
+      "stack": {
+        "root": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4001 }
+      },
+      "heap": {
+        "4001": {
+          "id": 4001,
+          "typeName": "BSTNode",
+          "layoutHint": "tree_top_down",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 5 } },
+            { "name": "left", "value": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4002 } },
+            { "name": "right", "value": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4003 } }
+          ]
+        },
+        "4002": {
+          "id": 4002,
+          "typeName": "BSTNode",
+          "layoutHint": "tree_top_down",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 3 } },
+            { "name": "left", "value": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4004 } },
+            { "name": "right", "value": { "kind": "NULL" } }
+          ]
+        },
+        "4003": {
+          "id": 4003,
+          "typeName": "BSTNode",
+          "layoutHint": "tree_top_down",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 7 } },
+            { "name": "left", "value": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4005 } },
+            { "name": "right", "value": { "kind": "NULL" } }
+          ]
+        },
+        "4004": {
+          "id": 4004,
+          "typeName": "BSTNode",
+          "layoutHint": "tree_top_down",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 2 } },
+            { "name": "left", "value": { "kind": "NULL" } },
+            { "name": "right", "value": { "kind": "NULL" } }
+          ]
+        },
+        "4005": {
+          "id": 4005,
+          "typeName": "BSTNode",
+          "layoutHint": "tree_top_down",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 6 } },
+            { "name": "left", "value": { "kind": "NULL" } },
+            { "name": "right", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 30,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "insert(root, 1): 1 < 5 → 左(3) → 左(2): 插入 2 的左子树",
+      "stack": {
+        "root": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4001 }
+      },
+      "heap": {
+        "4001": { "id": 4001, "typeName": "BSTNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 5 } },
+          { "name": "left", "value": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4002 } },
+          { "name": "right", "value": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4003 } }
+        ]},
+        "4002": { "id": 4002, "typeName": "BSTNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 3 } },
+          { "name": "left", "value": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4004 } },
+          { "name": "right", "value": { "kind": "NULL" } }
+        ]},
+        "4003": { "id": 4003, "typeName": "BSTNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 7 } },
+          { "name": "left", "value": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4005 } },
+          { "name": "right", "value": { "kind": "NULL" } }
+        ]},
+        "4004": { "id": 4004, "typeName": "BSTNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 2 } },
+          { "name": "left", "value": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4006 } },
+          { "name": "right", "value": { "kind": "NULL" } }
+        ]},
+        "4005": { "id": 4005, "typeName": "BSTNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 6 } },
+          { "name": "left", "value": { "kind": "NULL" } },
+          { "name": "right", "value": { "kind": "NULL" } }
+        ]},
+        "4006": { "id": 4006, "typeName": "BSTNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 1 } },
+          { "name": "left", "value": { "kind": "NULL" } },
+          { "name": "right", "value": { "kind": "NULL" } }
+        ]}
+      },
+      "stdout": ""
+    },
+    {
+      "line": 31,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "insert(root, 8): 8 > 5 → 右(7): 插入 7 的右子树",
+      "stack": {
+        "root": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4001 }
+      },
+      "heap": {
+        "4001": { "id": 4001, "typeName": "BSTNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 5 } },
+          { "name": "left", "value": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4002 } },
+          { "name": "right", "value": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4003 } }
+        ]},
+        "4002": { "id": 4002, "typeName": "BSTNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 3 } },
+          { "name": "left", "value": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4004 } },
+          { "name": "right", "value": { "kind": "NULL" } }
+        ]},
+        "4003": { "id": 4003, "typeName": "BSTNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 7 } },
+          { "name": "left", "value": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4005 } },
+          { "name": "right", "value": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4007 } }
+        ]},
+        "4004": { "id": 4004, "typeName": "BSTNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 2 } },
+          { "name": "left", "value": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4006 } },
+          { "name": "right", "value": { "kind": "NULL" } }
+        ]},
+        "4005": { "id": 4005, "typeName": "BSTNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 6 } },
+          { "name": "left", "value": { "kind": "NULL" } },
+          { "name": "right", "value": { "kind": "NULL" } }
+        ]},
+        "4006": { "id": 4006, "typeName": "BSTNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 1 } },
+          { "name": "left", "value": { "kind": "NULL" } },
+          { "name": "right", "value": { "kind": "NULL" } }
+        ]},
+        "4007": { "id": 4007, "typeName": "BSTNode", "layoutHint": "tree_top_down", "fields": [
+          { "name": "value", "value": { "kind": "int", "value": 8 } },
+          { "name": "left", "value": { "kind": "NULL" } },
+          { "name": "right", "value": { "kind": "NULL" } }
+        ]}
+      },
+      "stdout": ""
+    },
+    {
+      "line": 32,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "return 0，BST: 5(左:3(左:2(左:1)) 右:7(左:6 右:8))",
+      "stack": {
+        "root": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4001 }
+      },
+      "heap": {
+        "4001": {
+          "id": 4001,
+          "typeName": "BSTNode",
+          "layoutHint": "tree_top_down",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 5 } },
+            { "name": "left", "value": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4002 } },
+            { "name": "right", "value": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4003 } }
+          ]
+        },
+        "4002": {
+          "id": 4002,
+          "typeName": "BSTNode",
+          "layoutHint": "tree_top_down",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 3 } },
+            { "name": "left", "value": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4004 } },
+            { "name": "right", "value": { "kind": "NULL" } }
+          ]
+        },
+        "4003": {
+          "id": 4003,
+          "typeName": "BSTNode",
+          "layoutHint": "tree_top_down",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 7 } },
+            { "name": "left", "value": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4005 } },
+            { "name": "right", "value": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4007 } }
+          ]
+        },
+        "4004": {
+          "id": 4004,
+          "typeName": "BSTNode",
+          "layoutHint": "tree_top_down",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 2 } },
+            { "name": "left", "value": { "kind": "pointer", "targetType": "BSTNode", "targetId": 4006 } },
+            { "name": "right", "value": { "kind": "NULL" } }
+          ]
+        },
+        "4005": {
+          "id": 4005,
+          "typeName": "BSTNode",
+          "layoutHint": "tree_top_down",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 6 } },
+            { "name": "left", "value": { "kind": "NULL" } },
+            { "name": "right", "value": { "kind": "NULL" } }
+          ]
+        },
+        "4006": {
+          "id": 4006,
+          "typeName": "BSTNode",
+          "layoutHint": "tree_top_down",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 1 } },
+            { "name": "left", "value": { "kind": "NULL" } },
+            { "name": "right", "value": { "kind": "NULL" } }
+          ]
+        },
+        "4007": {
+          "id": 4007,
+          "typeName": "BSTNode",
+          "layoutHint": "tree_top_down",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 8 } },
+            { "name": "left", "value": { "kind": "NULL" } },
+            { "name": "right", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    }
+  ]
+}

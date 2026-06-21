@@ -1,0 +1,67 @@
+{
+  "title": "最小堆 (Min-Heap)",
+  "layoutHint": "tree_top_down",
+  "code": "#include <stdio.h>\n\nint heap[10];\nint size = 0;\n\nvoid insert(int val) {\n    int i = size++;\n    heap[i] = val;\n    while (i > 0 && heap[(i-1)/2] > heap[i]) {\n        int tmp = heap[i];\n        heap[i] = heap[(i-1)/2];\n        heap[(i-1)/2] = tmp;\n        i = (i-1)/2;\n    }\n}\n\nint main() {\n    insert(5);\n    insert(3);\n    insert(8);\n    insert(1);\n    insert(4);\n    return 0;\n}",
+  "trace": [
+    {
+      "line": 17,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "insert(5): size=0, heap[0]=5",
+      "stack": {
+        "heap": { "kind": "array", "typeName": "int[10]", "elements": [{ "kind": "int", "value": 5 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }] },
+        "size": { "kind": "int", "value": 1 }
+      },
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 18,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "insert(3): heap[1]=3, 3<5 上浮 → [3,5]",
+      "stack": {
+        "heap": { "kind": "array", "typeName": "int[10]", "elements": [{ "kind": "int", "value": 3 }, { "kind": "int", "value": 5 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }] },
+        "size": { "kind": "int", "value": 2 }
+      },
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 19,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "insert(8): heap[2]=8, 8>3 不动 → [3,5,8]",
+      "stack": {
+        "heap": { "kind": "array", "typeName": "int[10]", "elements": [{ "kind": "int", "value": 3 }, { "kind": "int", "value": 5 }, { "kind": "int", "value": 8 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }] },
+        "size": { "kind": "int", "value": 3 }
+      },
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 20,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "insert(1): heap[3]=1, 1<5 上浮 → [1,3,8,5]",
+      "stack": {
+        "heap": { "kind": "array", "typeName": "int[10]", "elements": [{ "kind": "int", "value": 1 }, { "kind": "int", "value": 3 }, { "kind": "int", "value": 8 }, { "kind": "int", "value": 5 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }] },
+        "size": { "kind": "int", "value": 4 }
+      },
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 21,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "insert(4): heap[4]=4, 父节点索引1值3, 4>3 不上浮 → [1,3,8,5,4]",
+      "stack": {
+        "heap": { "kind": "array", "typeName": "int[10]", "elements": [{ "kind": "int", "value": 1 }, { "kind": "int", "value": 3 }, { "kind": "int", "value": 8 }, { "kind": "int", "value": 5 }, { "kind": "int", "value": 4 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }] },
+        "size": { "kind": "int", "value": 5 }
+      },
+      "heap": {},
+      "stdout": ""
+    }
+  ]
+}

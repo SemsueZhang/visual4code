@@ -1,0 +1,74 @@
+{
+  "title": "队列 (Queue)",
+  "layoutHint": "queue_horizontal",
+  "code": "#include <stdio.h>\n\nint queue[10];\nint front = 0, rear = 0;\n\nvoid enqueue(int val) {\n    queue[rear++] = val;\n}\n\nint dequeue() {\n    return queue[front++];\n}\n\nint main() {\n    enqueue(10);\n    enqueue(20);\n    enqueue(30);\n    int x = dequeue();\n    printf(\"%d\\n\", x);\n    return 0;\n}",
+  "trace": [
+    {
+      "line": 14,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "main 开始，准备 enqueue(10)",
+      "stack": {
+        "queue": { "kind": "array", "typeName": "int[10]", "elements": [{ "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }] },
+        "front": { "kind": "int", "value": 0 },
+        "rear": { "kind": "int", "value": 0 }
+      },
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 7,
+      "event": "step_line",
+      "funcName": "enqueue",
+      "description": "enqueue(10): queue[0] = 10, rear→1",
+      "stack": {
+        "queue": { "kind": "array", "typeName": "int[10]", "elements": [{ "kind": "int", "value": 10 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }] },
+        "front": { "kind": "int", "value": 0 },
+        "rear": { "kind": "int", "value": 1 },
+        "val": { "kind": "int", "value": 10 }
+      },
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 15,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "enqueue(20): queue[1] = 20, rear→2",
+      "stack": {
+        "queue": { "kind": "array", "typeName": "int[10]", "elements": [{ "kind": "int", "value": 10 }, { "kind": "int", "value": 20 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }] },
+        "front": { "kind": "int", "value": 0 },
+        "rear": { "kind": "int", "value": 2 }
+      },
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 16,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "enqueue(30): queue[2] = 30, rear→3",
+      "stack": {
+        "queue": { "kind": "array", "typeName": "int[10]", "elements": [{ "kind": "int", "value": 10 }, { "kind": "int", "value": 20 }, { "kind": "int", "value": 30 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }] },
+        "front": { "kind": "int", "value": 0 },
+        "rear": { "kind": "int", "value": 3 }
+      },
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 17,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "dequeue(): 取出 queue[0]=10, front→1",
+      "stack": {
+        "queue": { "kind": "array", "typeName": "int[10]", "elements": [{ "kind": "int", "value": 10 }, { "kind": "int", "value": 20 }, { "kind": "int", "value": 30 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }] },
+        "front": { "kind": "int", "value": 1 },
+        "rear": { "kind": "int", "value": 3 },
+        "x": { "kind": "int", "value": 10 }
+      },
+      "heap": {},
+      "stdout": ""
+    }
+  ]
+}

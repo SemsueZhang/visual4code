@@ -1,0 +1,723 @@
+{
+  "title": "单向链表 (Singly Linked List)",
+  "layoutHint": "linked_list_horizontal",
+  "code": "#include <stdlib.h>\n\ntypedef struct Node {\n    int value;\n    struct Node* next;\n} T_Node;\n\nT_Node* head = NULL;\n\nvoid insert(int val) {\n    T_Node* new_node = (T_Node*)malloc(sizeof(T_Node));\n    new_node->value = val;\n    new_node->next = NULL;\n\n    if (head == NULL) {\n        head = new_node;\n        return;\n    }\n\n    T_Node* cur = head;\n    while (cur->next != NULL) {\n        cur = cur->next;\n    }\n    cur->next = new_node;\n}\n\nint main() {\n    insert(5);\n    insert(3);\n    insert(7);\n    return 0;\n}",
+  "trace": [
+    {
+      "line": 27,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "进入 main 函数，head 初始化为 NULL",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "T_Node", "targetId": null }
+      },
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 28,
+      "event": "call",
+      "funcName": "main",
+      "description": "调用 insert(5)",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "T_Node", "targetId": null }
+      },
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 10,
+      "event": "step_line",
+      "funcName": "insert",
+      "description": "进入 insert 函数，参数 val=5",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "T_Node", "targetId": null },
+        "val": { "kind": "int", "value": 5 }
+      },
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 11,
+      "event": "step_line",
+      "funcName": "insert",
+      "description": "为新节点分配内存 (malloc)",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "T_Node", "targetId": null },
+        "val": { "kind": "int", "value": 5 },
+        "new_node": { "kind": "pointer", "targetType": "T_Node", "targetId": null }
+      },
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 12,
+      "event": "step_line",
+      "funcName": "insert",
+      "description": "设置 node->value = 5",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "T_Node", "targetId": null },
+        "val": { "kind": "int", "value": 5 },
+        "new_node": { "kind": "pointer", "targetType": "T_Node", "targetId": 1001 }
+      },
+      "heap": {
+        "1001": {
+          "id": 1001,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 5 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 13,
+      "event": "step_line",
+      "funcName": "insert",
+      "description": "设置 node->next = NULL",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "T_Node", "targetId": null },
+        "val": { "kind": "int", "value": 5 },
+        "new_node": { "kind": "pointer", "targetType": "T_Node", "targetId": 1001 }
+      },
+      "heap": {
+        "1001": {
+          "id": 1001,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 5 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 15,
+      "event": "step_line",
+      "funcName": "insert",
+      "description": "head == NULL，条件成立，准备插入",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "T_Node", "targetId": null },
+        "val": { "kind": "int", "value": 5 },
+        "new_node": { "kind": "pointer", "targetType": "T_Node", "targetId": 1001 }
+      },
+      "heap": {
+        "1001": {
+          "id": 1001,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 5 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 16,
+      "event": "step_line",
+      "funcName": "insert",
+      "description": "head = new_node，链表头指向第一个节点",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "T_Node", "targetId": 1001 },
+        "val": { "kind": "int", "value": 5 },
+        "new_node": { "kind": "pointer", "targetType": "T_Node", "targetId": 1001 }
+      },
+      "heap": {
+        "1001": {
+          "id": 1001,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 5 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 17,
+      "event": "step_line",
+      "funcName": "insert",
+      "description": "return，insert(5) 完成，链表: [5]",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "T_Node", "targetId": 1001 }
+      },
+      "heap": {
+        "1001": {
+          "id": 1001,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 5 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 29,
+      "event": "call",
+      "funcName": "main",
+      "description": "调用 insert(3)",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "T_Node", "targetId": 1001 }
+      },
+      "heap": {
+        "1001": {
+          "id": 1001,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 5 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 10,
+      "event": "step_line",
+      "funcName": "insert",
+      "description": "insert(3): 进入函数，val=3",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "T_Node", "targetId": 1001 },
+        "val": { "kind": "int", "value": 3 }
+      },
+      "heap": {
+        "1001": {
+          "id": 1001,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 5 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 11,
+      "event": "step_line",
+      "funcName": "insert",
+      "description": "insert(3): 创建新节点",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "T_Node", "targetId": 1001 },
+        "val": { "kind": "int", "value": 3 },
+        "new_node": { "kind": "pointer", "targetType": "T_Node", "targetId": 1002 }
+      },
+      "heap": {
+        "1001": {
+          "id": 1001,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 5 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        },
+        "1002": {
+          "id": 1002,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 3 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 15,
+      "event": "step_line",
+      "funcName": "insert",
+      "description": "head != NULL，条件不成立，跳过",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "T_Node", "targetId": 1001 },
+        "val": { "kind": "int", "value": 3 },
+        "new_node": { "kind": "pointer", "targetType": "T_Node", "targetId": 1002 }
+      },
+      "heap": {
+        "1001": {
+          "id": 1001,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 5 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        },
+        "1002": {
+          "id": 1002,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 3 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 20,
+      "event": "step_line",
+      "funcName": "insert",
+      "description": "cur = head，准备遍历查找尾部",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "T_Node", "targetId": 1001 },
+        "val": { "kind": "int", "value": 3 },
+        "new_node": { "kind": "pointer", "targetType": "T_Node", "targetId": 1002 },
+        "cur": { "kind": "pointer", "targetType": "T_Node", "targetId": 1001 }
+      },
+      "heap": {
+        "1001": {
+          "id": 1001,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 5 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        },
+        "1002": {
+          "id": 1002,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 3 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 21,
+      "event": "step_line",
+      "funcName": "insert",
+      "description": "cur->next == NULL，不进入循环",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "T_Node", "targetId": 1001 },
+        "val": { "kind": "int", "value": 3 },
+        "new_node": { "kind": "pointer", "targetType": "T_Node", "targetId": 1002 },
+        "cur": { "kind": "pointer", "targetType": "T_Node", "targetId": 1001 }
+      },
+      "heap": {
+        "1001": {
+          "id": 1001,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 5 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        },
+        "1002": {
+          "id": 1002,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 3 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 24,
+      "event": "step_line",
+      "funcName": "insert",
+      "description": "cur->next = new_node，链接到链表尾部",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "T_Node", "targetId": 1001 },
+        "val": { "kind": "int", "value": 3 },
+        "new_node": { "kind": "pointer", "targetType": "T_Node", "targetId": 1002 },
+        "cur": { "kind": "pointer", "targetType": "T_Node", "targetId": 1001 }
+      },
+      "heap": {
+        "1001": {
+          "id": 1001,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 5 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "T_Node", "targetId": 1002 } }
+          ]
+        },
+        "1002": {
+          "id": 1002,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 3 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 25,
+      "event": "step_line",
+      "funcName": "insert",
+      "description": "insert(3) 完成，链表: [5 → 3]",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "T_Node", "targetId": 1001 }
+      },
+      "heap": {
+        "1001": {
+          "id": 1001,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 5 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "T_Node", "targetId": 1002 } }
+          ]
+        },
+        "1002": {
+          "id": 1002,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 3 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 30,
+      "event": "call",
+      "funcName": "main",
+      "description": "调用 insert(7)",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "T_Node", "targetId": 1001 }
+      },
+      "heap": {
+        "1001": {
+          "id": 1001,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 5 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "T_Node", "targetId": 1002 } }
+          ]
+        },
+        "1002": {
+          "id": 1002,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 3 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 11,
+      "event": "step_line",
+      "funcName": "insert",
+      "description": "insert(7): 创建新节点 value=7",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "T_Node", "targetId": 1001 },
+        "val": { "kind": "int", "value": 7 },
+        "new_node": { "kind": "pointer", "targetType": "T_Node", "targetId": 1003 }
+      },
+      "heap": {
+        "1001": {
+          "id": 1001,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 5 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "T_Node", "targetId": 1002 } }
+          ]
+        },
+        "1002": {
+          "id": 1002,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 3 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        },
+        "1003": {
+          "id": 1003,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 7 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 20,
+      "event": "step_line",
+      "funcName": "insert",
+      "description": "cur = head，准备遍历",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "T_Node", "targetId": 1001 },
+        "val": { "kind": "int", "value": 7 },
+        "new_node": { "kind": "pointer", "targetType": "T_Node", "targetId": 1003 },
+        "cur": { "kind": "pointer", "targetType": "T_Node", "targetId": 1001 }
+      },
+      "heap": {
+        "1001": {
+          "id": 1001,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 5 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "T_Node", "targetId": 1002 } }
+          ]
+        },
+        "1002": {
+          "id": 1002,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 3 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        },
+        "1003": {
+          "id": 1003,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 7 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 21,
+      "event": "step_line",
+      "funcName": "insert",
+      "description": "cur->next != NULL，进入循环",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "T_Node", "targetId": 1001 },
+        "val": { "kind": "int", "value": 7 },
+        "new_node": { "kind": "pointer", "targetType": "T_Node", "targetId": 1003 },
+        "cur": { "kind": "pointer", "targetType": "T_Node", "targetId": 1001 }
+      },
+      "heap": {
+        "1001": {
+          "id": 1001,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 5 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "T_Node", "targetId": 1002 } }
+          ]
+        },
+        "1002": {
+          "id": 1002,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 3 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        },
+        "1003": {
+          "id": 1003,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 7 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 22,
+      "event": "step_line",
+      "funcName": "insert",
+      "description": "cur = cur->next，移动到 node(3)",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "T_Node", "targetId": 1001 },
+        "val": { "kind": "int", "value": 7 },
+        "new_node": { "kind": "pointer", "targetType": "T_Node", "targetId": 1003 },
+        "cur": { "kind": "pointer", "targetType": "T_Node", "targetId": 1002 }
+      },
+      "heap": {
+        "1001": {
+          "id": 1001,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 5 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "T_Node", "targetId": 1002 } }
+          ]
+        },
+        "1002": {
+          "id": 1002,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 3 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        },
+        "1003": {
+          "id": 1003,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 7 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 21,
+      "event": "step_line",
+      "funcName": "insert",
+      "description": "cur->next == NULL，退出循环",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "T_Node", "targetId": 1001 },
+        "val": { "kind": "int", "value": 7 },
+        "new_node": { "kind": "pointer", "targetType": "T_Node", "targetId": 1003 },
+        "cur": { "kind": "pointer", "targetType": "T_Node", "targetId": 1002 }
+      },
+      "heap": {
+        "1001": {
+          "id": 1001,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 5 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "T_Node", "targetId": 1002 } }
+          ]
+        },
+        "1002": {
+          "id": 1002,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 3 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        },
+        "1003": {
+          "id": 1003,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 7 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 24,
+      "event": "step_line",
+      "funcName": "insert",
+      "description": "cur->next = new_node，链接 node(7) 到尾部",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "T_Node", "targetId": 1001 },
+        "val": { "kind": "int", "value": 7 },
+        "new_node": { "kind": "pointer", "targetType": "T_Node", "targetId": 1003 },
+        "cur": { "kind": "pointer", "targetType": "T_Node", "targetId": 1002 }
+      },
+      "heap": {
+        "1001": {
+          "id": 1001,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 5 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "T_Node", "targetId": 1002 } }
+          ]
+        },
+        "1002": {
+          "id": 1002,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 3 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "T_Node", "targetId": 1003 } }
+          ]
+        },
+        "1003": {
+          "id": 1003,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 7 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 25,
+      "event": "step_line",
+      "funcName": "insert",
+      "description": "所有插入完成！链表: [5 → 3 → 7]",
+      "stack": {
+        "head": { "kind": "pointer", "targetType": "T_Node", "targetId": 1001 }
+      },
+      "heap": {
+        "1001": {
+          "id": 1001,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 5 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "T_Node", "targetId": 1002 } }
+          ]
+        },
+        "1002": {
+          "id": 1002,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 3 } },
+            { "name": "next", "value": { "kind": "pointer", "targetType": "T_Node", "targetId": 1003 } }
+          ]
+        },
+        "1003": {
+          "id": 1003,
+          "typeName": "T_Node",
+          "layoutHint": "linked_list_node",
+          "fields": [
+            { "name": "value", "value": { "kind": "int", "value": 7 } },
+            { "name": "next", "value": { "kind": "NULL" } }
+          ]
+        }
+      },
+      "stdout": ""
+    }
+  ]
+}

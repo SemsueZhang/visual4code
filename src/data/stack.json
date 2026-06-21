@@ -1,0 +1,69 @@
+{
+  "title": "栈 (Stack)",
+  "layoutHint": "stack_vertical",
+  "code": "#include <stdio.h>\n\nint stack[10];\nint top = -1;\n\nvoid push(int val) {\n    stack[++top] = val;\n}\n\nint pop() {\n    return stack[top--];\n}\n\nint main() {\n    push(10);\n    push(20);\n    push(30);\n    int x = pop();\n    printf(\"%d\\n\", x);\n    return 0;\n}",
+  "trace": [
+    {
+      "line": 14,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "main 开始，调用 push(10)",
+      "stack": {
+        "stack": { "kind": "array", "typeName": "int[10]", "elements": [{ "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }] },
+        "top": { "kind": "int", "value": -1 }
+      },
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 6,
+      "event": "step_line",
+      "funcName": "push",
+      "description": "push(10): top++ 后为 0，stack[0] = 10",
+      "stack": {
+        "stack": { "kind": "array", "typeName": "int[10]", "elements": [{ "kind": "int", "value": 10 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }] },
+        "top": { "kind": "int", "value": 0 },
+        "val": { "kind": "int", "value": 10 }
+      },
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 15,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "push(20): top=1, stack[1]=20",
+      "stack": {
+        "stack": { "kind": "array", "typeName": "int[10]", "elements": [{ "kind": "int", "value": 10 }, { "kind": "int", "value": 20 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }] },
+        "top": { "kind": "int", "value": 1 }
+      },
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 16,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "push(30): top=2, stack[2]=30",
+      "stack": {
+        "stack": { "kind": "array", "typeName": "int[10]", "elements": [{ "kind": "int", "value": 10 }, { "kind": "int", "value": 20 }, { "kind": "int", "value": 30 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }] },
+        "top": { "kind": "int", "value": 2 }
+      },
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 18,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "pop(): 取出 top=30，top-- 后为 1",
+      "stack": {
+        "stack": { "kind": "array", "typeName": "int[10]", "elements": [{ "kind": "int", "value": 10 }, { "kind": "int", "value": 20 }, { "kind": "int", "value": 30 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }] },
+        "top": { "kind": "int", "value": 1 },
+        "x": { "kind": "int", "value": 30 }
+      },
+      "heap": {},
+      "stdout": ""
+    }
+  ]
+}

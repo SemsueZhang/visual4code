@@ -1,0 +1,67 @@
+{
+  "title": "图（邻接矩阵）(Adjacency Matrix)",
+  "layoutHint": "matrix_grid",
+  "code": "#include <stdio.h>\n\nint main() {\n    int graph[4][4] = {\n        {0, 1, 1, 0},\n        {1, 0, 0, 1},\n        {1, 0, 0, 1},\n        {0, 1, 1, 0}\n    };\n    graph[0][3] = 1;\n    graph[3][0] = 1;\n    return 0;\n}",
+  "trace": [
+    {
+      "line": 3,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "初始化 4x4 邻接矩阵（无向图）",
+      "stack": {
+        "graph": {
+          "kind": "array",
+          "typeName": "int[4][4]",
+          "elements": [
+            { "kind": "array", "typeName": "int[4]", "elements": [{ "kind": "int", "value": 0 }, { "kind": "int", "value": 1 }, { "kind": "int", "value": 1 }, { "kind": "int", "value": 0 }] },
+            { "kind": "array", "typeName": "int[4]", "elements": [{ "kind": "int", "value": 1 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 1 }] },
+            { "kind": "array", "typeName": "int[4]", "elements": [{ "kind": "int", "value": 1 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 1 }] },
+            { "kind": "array", "typeName": "int[4]", "elements": [{ "kind": "int", "value": 0 }, { "kind": "int", "value": 1 }, { "kind": "int", "value": 1 }, { "kind": "int", "value": 0 }] }
+          ]
+        }
+      },
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 10,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "添加边 0-3，graph[0][3] = 1",
+      "stack": {
+        "graph": {
+          "kind": "array",
+          "typeName": "int[4][4]",
+          "elements": [
+            { "kind": "array", "typeName": "int[4]", "elements": [{ "kind": "int", "value": 0 }, { "kind": "int", "value": 1 }, { "kind": "int", "value": 1 }, { "kind": "int", "value": 1 }] },
+            { "kind": "array", "typeName": "int[4]", "elements": [{ "kind": "int", "value": 1 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 1 }] },
+            { "kind": "array", "typeName": "int[4]", "elements": [{ "kind": "int", "value": 1 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 1 }] },
+            { "kind": "array", "typeName": "int[4]", "elements": [{ "kind": "int", "value": 0 }, { "kind": "int", "value": 1 }, { "kind": "int", "value": 1 }, { "kind": "int", "value": 0 }] }
+          ]
+        }
+      },
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 11,
+      "event": "step_line",
+      "funcName": "main",
+      "description": "添加边 3-0，graph[3][0] = 1（无向图完成）",
+      "stack": {
+        "graph": {
+          "kind": "array",
+          "typeName": "int[4][4]",
+          "elements": [
+            { "kind": "array", "typeName": "int[4]", "elements": [{ "kind": "int", "value": 0 }, { "kind": "int", "value": 1 }, { "kind": "int", "value": 1 }, { "kind": "int", "value": 1 }] },
+            { "kind": "array", "typeName": "int[4]", "elements": [{ "kind": "int", "value": 1 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 1 }] },
+            { "kind": "array", "typeName": "int[4]", "elements": [{ "kind": "int", "value": 1 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 0 }, { "kind": "int", "value": 1 }] },
+            { "kind": "array", "typeName": "int[4]", "elements": [{ "kind": "int", "value": 1 }, { "kind": "int", "value": 1 }, { "kind": "int", "value": 1 }, { "kind": "int", "value": 0 }] }
+          ]
+        }
+      },
+      "heap": {},
+      "stdout": ""
+    }
+  ]
+}
