@@ -1,7 +1,7 @@
 <template>
   <div class="code-panel">
     <div class="code-header">
-      <span class="code-title">C/C++ 代码</span>
+      <span class="code-title">{{ sourceLabel }}</span>
       <span class="code-info">
         {{ store.currentSnapshot.event }} &middot;
         {{ store.currentSnapshot.funcName }}
@@ -11,7 +11,7 @@
     <form class="code-workspace" @submit.prevent="onAnalyze">
       <div class="code-main">
         <textarea
-          v-if="isEditing"
+          v-if="isEditing && !readonly"
           v-model="draftCode"
           class="code-editor"
           spellcheck="false"
@@ -37,7 +37,7 @@
         </div>
       </div>
 
-      <div class="code-actions">
+      <div v-if="!readonly" class="code-actions">
         <span class="analysis-status" :class="{ error: Boolean(errorMessage) }">
           {{ errorMessage || statusMessage }}
         </span>
@@ -63,6 +63,8 @@ import { computed, ref, watch } from 'vue'
 import { usePlayerStore } from '../stores/usePlayerStore'
 import { analyzeCode } from '../services/traceApi'
 
+defineProps<{ readonly?: boolean }>()
+
 const store = usePlayerStore()
 const draftCode = ref(store.code)
 const isEditing = ref(true)
@@ -71,7 +73,12 @@ const statusMessage = ref('当前仍可选择上方内置演示，也可以粘�
 const errorMessage = ref('')
 
 const codeLines = computed(() => {
-  return store.code.split('\n')
+  return store.currentCode.split('\n')
+})
+
+const sourceLabel = computed(() => {
+  const sourcePath = store.currentSourcePath
+  return sourcePath ? sourcePath.split(/[\\/]/).pop() || 'C/C++ 代码' : 'C/C++ 代码'
 })
 
 watch(() => store.code, code => {

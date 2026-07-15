@@ -1,12 +1,13 @@
 {
-  "name": "visual4code-temp",
+  "name": "visual4code",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.2.0",
   "type": "module",
   "displayName": "Visual for Code",
   "description": "Visualize C/C++ data structures from the active VS Code editor.",
   "publisher": "visual4code",
   "engines": {
+    "node": "^20.19.0 || >=22.12.0",
     "vscode": "^1.90.0"
   },
   "categories": [
@@ -14,21 +15,59 @@
     "Visualization"
   ],
   "activationEvents": [
-    "onCommand:visual4code.analyzeCurrentFile"
+    "onCommand:visual4code.analyzeCurrentFile",
+    "onCommand:visual4code.analyzeProject"
   ],
   "main": "./extension/extension.cjs",
+  "files": [
+    "dist",
+    "extension",
+    "server.mjs",
+    "README.md"
+  ],
   "contributes": {
     "commands": [
       {
         "command": "visual4code.analyzeCurrentFile",
         "title": "Visual for Code: Analyze Current File"
+      },
+      {
+        "command": "visual4code.analyzeProject",
+        "title": "Visual for Code: Analyze Project"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "Visual4Code Project",
+      "properties": {
+        "visual4code.project.buildCommand": {
+          "type": "string",
+          "default": "make",
+          "description": "构建项目的命令，例如 make 或 make debug。"
+        },
+        "visual4code.project.workingDirectory": {
+          "type": "string",
+          "default": "${workspaceFolder}",
+          "description": "运行构建命令的目录，支持 ${workspaceFolder}。"
+        },
+        "visual4code.project.executable": {
+          "type": "string",
+          "default": "",
+          "description": "Make 构建生成的可执行文件路径，支持 ${workspaceFolder}。"
+        },
+        "visual4code.project.arguments": {
+          "type": "array",
+          "default": [],
+          "items": { "type": "string" },
+          "description": "运行项目可执行文件时传给 GDB 的参数。"
+        }
+      }
+    }
   },
   "scripts": {
     "dev": "vite",
     "dev:api": "node server.mjs",
     "build": "vue-tsc -b && vite build",
+    "test": "node --test tests/*.test.mjs",
     "preview": "vite preview",
     "vscode:prepublish": "npm run build"
   },

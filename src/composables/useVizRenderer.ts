@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * useVizRenderer — 统一可视化渲染器
  *
@@ -13,36 +12,38 @@
  * - hash_table_grid       → 哈希表网格
  */
 
-import { watch, type Ref } from 'vue'
+import { watch, type Ref, type WatchStopHandle } from 'vue'
 import { select, type Selection } from 'd3-selection'
-import { transition } from 'd3-transition'
+import 'd3-transition'
 import { zoom, zoomIdentity, type ZoomBehavior } from 'd3-zoom'
-import { scaleOrdinal } from 'd3-scale'
-import { forceSimulation, forceManyBody, forceCenter, forceLink, forceCollide } from 'd3-force'
+import {
+  forceSimulation, forceManyBody, forceCenter, forceLink, forceCollide,
+  type Simulation, type SimulationLinkDatum, type SimulationNodeDatum,
+} from 'd3-force'
 import { drag, type D3DragEvent } from 'd3-drag'
 import { usePlayerStore } from '../stores/usePlayerStore'
+import { findStackEntryByDisplayName, stackBaseName } from '../utils/traceSelection'
 import type {
-  CVariable, CPointer, CArray, CStruct, HeapObject, CNull,
+  CVariable, CPointer, CArray, CStruct, CField, HeapObject, CNull,
   TraceStep, LayoutHint
 } from '../types/trace'
 
 // ===== 布局常量 =====
 
-const NODE_W = 96, NODE_H = 54, NODE_GAP = 170, HEADER_Y = 60
-const VIS_NODE_R = 46
-const T_DURATION = 400
-
+const NODE_W = 82, NODE_H = 46, NODE_GAP = 150, HEADER_Y = 60
+const VIS_NODE_R = 38
 const C = {
-  fill: '#f7fbfc',
-  nodeFill: '#fbfdfe',
+  fill: '#dff4f7',
+  nodeFill: '#dff4f7',
   stroke: '#137f93',
-  valFill: '#eef7f9',
+  valFill: '#d9ecff',
   nullFill: '#f6fafb',
   nullStroke: '#93a8b1',
   arrow: '#c5d2d8',
   headLabel: '#137f93',
   highlight: '#5aaec0',
   text: '#2d3b43',
+  nodeText: '#22333b',
   textSec: '#53636b',
   muted: '#8496a0',
   faint: '#bdcbd1',
@@ -72,15 +73,25 @@ function fmtVal(v: CVariable): string {
 }
 
 function createMarker(svg: Selection<SVGSVGElement, unknown, null, undefined>, id: string, color: string, refX = 88) {
-  const defs = svg.select('defs').empty() ? svg.append('defs') : svg.select('defs')
-  defs.selectAll(`#${id}`).data([null]).join(
-    enter => enter.append('marker')
-      .attr('id', id).attr('viewBox', '0 0 10 10')
-      .attr('refX', refX).attr('refY', 5)
-      .attr('markerWidth', 8).attr('markerHeight', 8).attr('orient', 'auto')
-      .append('path').attr('d', 'M 0 0 L 10 5 L 0 10 z').attr('fill', color),
-    update => update, exit => exit.remove()
-  )
+  let defs = svg.select<SVGDefsElement>('defs')
+  if (defs.empty()) defs = svg.append('defs')
+
+  let marker = defs.select<SVGMarkerElement>(`marker#${id}`)
+  if (marker.empty()) marker = defs.append('marker')
+  marker
+    .attr('id', id)
+    .attr('viewBox', '0 0 10 10')
+    .attr('refX', refX)
+    .attr('refY', 5)
+    .attr('markerWidth', 8)
+    .attr('markerHeight', 8)
+    .attr('orient', 'auto')
+
+  let path = marker.select<SVGPathElement>('path')
+  if (path.empty()) path = marker.append('path')
+  path
+    .attr('d', 'M 0 0 L 10 5 L 0 10 z')
+    .attr('fill', color)
 }
 
 function createSoftShadow(svg: Selection<SVGSVGElement, unknown, null, undefined>) {
@@ -113,7 +124,7 @@ function renderRoundNode(
     .attr('r', radius)
     .attr('fill', C.nodeFill)
     .attr('stroke', C.stroke)
-    .attr('stroke-width', 7)
+    .attr('stroke-width', 4)
     .attr('filter', 'url(#soft-node-shadow)')
 
   content.append('text')
@@ -121,8 +132,8 @@ function renderRoundNode(
     .attr('y', y + radius * 0.25)
     .attr('text-anchor', 'middle')
     .attr('font-size', Math.max(28, radius * 0.82))
-    .attr('font-weight', '800')
-    .attr('fill', C.text)
+    .attr('font-weight', '600')
+    .attr('fill', C.nodeText)
     .attr('font-family', "Inter, 'Segoe UI', system-ui, sans-serif")
     .text(label)
 }
@@ -136,10 +147,10 @@ function resolveList(headPtr: CPointer, heap: Record<number, HeapObject>): Array
   let cur: number | null = headPtr.targetId
   while (cur !== null && !visited.has(cur)) {
     visited.add(cur)
-    const obj = heap[cur]
+    const obj: HeapObject | undefined = heap[cur]
     if (!obj) break
     nodes.push({ id: cur, obj })
-    const nf = obj.fields.find(f => f.name === 'next')
+    const nf: CField | undefined = obj.fields.find(f => f.name === 'next')
     if (!nf) break
     if (isNull(nf.value)) cur = null
     else if (isPointer(nf.value) && nf.value.targetId !== null && hasFields(heap[nf.value.targetId], ['next'])) cur = nf.value.targetId
@@ -147,20 +158,6 @@ function resolveList(headPtr: CPointer, heap: Record<number, HeapObject>): Array
     else break
   }
   return nodes
-}
-
-/** 从 stack 找头指针 */
-function findHeadPtr(stack: Record<string, CVariable>, typeName?: string, preferredName?: string): { name: string; ptr: CPointer } | null {
-  if (preferredName && stack[preferredName] && isPointer(stack[preferredName])) {
-    return { name: preferredName, ptr: stack[preferredName] as CPointer }
-  }
-  for (const n of ['head', 'root']) {
-    if (stack[n] && isPointer(stack[n])) return { name: n, ptr: stack[n] as CPointer }
-  }
-  for (const [name, v] of Object.entries(stack)) {
-    if (isPointer(v) && (!typeName || v.targetType === typeName)) return { name, ptr: v }
-  }
-  return null
 }
 
 function pointerFromHeapRoot(
@@ -226,6 +223,15 @@ function findStructurePtr(
   preferredNames: string[],
   preferredName?: string
 ): { name: string; ptr: CPointer } | null {
+  const selected = findStackEntryByDisplayName(stack, preferredName)
+  if (selected && isPointer(selected.value)) {
+    if (selected.value.targetId === null) return { name: selected.name, ptr: selected.value }
+    const target = heap[selected.value.targetId]
+    if (target && childFieldNames.some(field => target.fields.some(f => f.name === field))) {
+      return { name: selected.name, ptr: selected.value }
+    }
+  }
+
   const stackCandidates: Array<{ name: string; ptr: CPointer; score: number }> = []
   const addCandidate = (name: string, value: CVariable | undefined, score: number) => {
     if (!value || !isPointer(value) || value.targetId === null) return
@@ -234,10 +240,9 @@ function findStructurePtr(
     stackCandidates.push({ name, ptr: value, score })
   }
 
-  if (preferredName) addCandidate(preferredName, stack[preferredName], 100)
   preferredNames.forEach((name, idx) => addCandidate(name, stack[name], 80 - idx))
   for (const [name, value] of Object.entries(stack)) {
-    const baseName = name.split('.').pop() || name
+    const baseName = stackBaseName(name)
     const nameScore = preferredNames.includes(baseName) ? 70 : 10
     addCandidate(name, value, nameScore)
   }
@@ -269,13 +274,10 @@ function selectedVar<T extends CVariable>(
   preferredName: string,
   guard: (v: CVariable) => v is T
 ): T | undefined {
-  const preferred = preferredName ? stack[preferredName] : undefined
+  const preferred = findStackEntryByDisplayName(stack, preferredName)?.value
   if (preferred && guard(preferred)) return preferred
+  if (preferredName) return undefined
   return Object.values(stack).find(guard) as T | undefined
-}
-
-function baseName(name: string) {
-  return name.split('.').pop() || name
 }
 
 function namedVar<T extends CVariable>(
@@ -284,14 +286,15 @@ function namedVar<T extends CVariable>(
   names: string[],
   guard: (v: CVariable) => v is T
 ): T | undefined {
-  const preferred = preferredName ? stack[preferredName] : undefined
+  const preferred = findStackEntryByDisplayName(stack, preferredName)?.value
   if (preferred && guard(preferred)) return preferred
+  if (preferredName) return undefined
   for (const name of names) {
     const exact = stack[name]
     if (exact && guard(exact)) return exact
   }
   for (const [name, value] of Object.entries(stack)) {
-    if (names.includes(baseName(name)) && guard(value)) return value
+    if (names.includes(stackBaseName(name)) && guard(value)) return value
   }
   return undefined
 }
@@ -355,7 +358,7 @@ function renderLinkedList(content: Selection<SVGGElement, unknown, null, undefin
     // value
     content.append('text').attr('x', x - NODE_W / 4).attr('y', y + NODE_H / 2 + 5)
       .attr('text-anchor', 'middle').attr('font-size', 16).attr('font-weight', 'bold')
-      .attr('fill', C.text).attr('font-family', 'monospace').text(val)
+      .attr('fill', C.nodeText).attr('font-family', 'monospace').text(val)
 
     // next 标签
     content.append('text').attr('x', x + NODE_W / 4).attr('y', y + NODE_H / 2 - 2)
@@ -494,8 +497,12 @@ function buildHeapTree(elems: CVariable[], activeSize: number): Array<{ idx: num
 function renderHeapTree(content: Selection<SVGGElement, unknown, null, undefined>, snap: TraceStep, preferredName = '') {
   const { stack: st, description } = snap
   // 找 heap 数组和 size
-  const preferred = preferredName ? st[preferredName] : undefined
-  const heapVar = preferred && isArray(preferred) ? preferred as CArray : st['heap'] && isArray(st['heap']) ? st['heap'] as CArray : undefined
+  const preferred = findStackEntryByDisplayName(st, preferredName)?.value
+  const heapVar = preferred && isArray(preferred)
+    ? preferred as CArray
+    : preferredName
+      ? undefined
+      : st['heap'] && isArray(st['heap']) ? st['heap'] as CArray : undefined
   const sizeVar = st['size']
   const activeSize = sizeVar && sizeVar.kind === 'int' ? sizeVar.value : 0
   if (!heapVar || activeSize === 0) {
@@ -565,9 +572,9 @@ function buildTree(rootPtr: CPointer, heap: Record<number, HeapObject>): TreeNod
     const rId = (rf && isPointer(rf.value) && rf.value.targetId !== null && !visited.has(rf.value.targetId) && hasFields(heap[rf.value.targetId], ['left', 'right'])) ? rf.value.targetId : null
 
     let cx: number
-    if (!lId && !rId) { cx = leafCounter * LEAF_GAP; leafCounter++ }
-    else if (!lId) { cx = dfs(rId, depth + 1) }
-    else if (!rId) { cx = dfs(lId, depth + 1) }
+    if (lId === null && rId === null) { cx = leafCounter * LEAF_GAP; leafCounter++ }
+    else if (lId === null) { cx = dfs(rId!, depth + 1) }
+    else if (rId === null) { cx = dfs(lId, depth + 1) }
     else { cx = (dfs(lId, depth + 1) + dfs(rId, depth + 1)) / 2 }
 
     nodes.push({ id, obj, x: cx, y: depth * DEPTH_H + HEADER_Y + 40 })
@@ -613,8 +620,9 @@ function renderTree(content: Selection<SVGGElement, unknown, null, undefined>, s
     const lf = n.obj.fields.find(f => f.name === 'left')
     const rf = n.obj.fields.find(f => f.name === 'right')
     ;[lf, rf].forEach(f => {
-      if (f && isPointer(f.value) && f.value.targetId !== null && hasFields(heap[f.value.targetId], ['left', 'right'])) {
-        const child = treeNodes.find(c => c.id === f.value.targetId)
+      const targetId = f && isPointer(f.value) ? f.value.targetId : null
+      if (targetId !== null && hasFields(heap[targetId], ['left', 'right'])) {
+        const child = treeNodes.find(c => c.id === targetId)
         if (child) {
           content.append('line').attr('x1', n.x).attr('y1', n.y + VIS_NODE_R - 4)
             .attr('x2', child.x).attr('y2', child.y - VIS_NODE_R + 4)
@@ -637,7 +645,7 @@ function renderTree(content: Selection<SVGGElement, unknown, null, undefined>, s
 
 // ===== 力导向图 状态 =====
 
-let graphSimulation: ReturnType<typeof forceSimulation<GSimNode, GSimLink>> | null = null
+let graphSimulation: Simulation<GSimNode, GSimLink> | null = null
 
 interface GSimNode extends SimulationNodeDatum {
   id: number
@@ -656,10 +664,12 @@ function renderGraphForce(content: Selection<SVGGElement, unknown, null, undefin
   if (graphSimulation) { graphSimulation.stop(); graphSimulation = null }
 
   // 在 stack 中找到 GNode 数组
-  const preferred = preferredName ? st[preferredName] : undefined
+  const preferred = findStackEntryByDisplayName(st, preferredName)?.value
   const graphVar = preferred && isArray(preferred)
     ? preferred as CArray
-    : Object.values(st).find(v => isArray(v) && (v as CArray).typeName.startsWith('GNode')) as CArray | undefined
+    : preferredName
+      ? undefined
+      : Object.values(st).find(v => isArray(v) && (v as CArray).typeName.startsWith('GNode')) as CArray | undefined
   if (!graphVar) {
     if (description) content.append('text').attr('x', 20).attr('y', 40).attr('font-size', 14)
       .attr('fill', C.textSec).attr('font-family', 'sans-serif').text(description || '(无图数据)')
@@ -715,11 +725,11 @@ function renderGraphForce(content: Selection<SVGGElement, unknown, null, undefin
   })
 
   // 构建仿真链接
-  const simLinks: GSimLink[] = linkData.map(l => ({
-    source: nodeMap.get(l.source) || simNodes[0],
-    target: nodeMap.get(l.target) || simNodes[0],
-    weight: l.weight,
-  }))
+  const simLinks: GSimLink[] = linkData.flatMap(link => {
+    const source = nodeMap.get(link.source)
+    const target = nodeMap.get(link.target)
+    return source && target ? [{ source, target, weight: link.weight }] : []
+  })
 
   // 获取画布尺寸
   const svgEl = content.node()?.closest('svg')
@@ -785,16 +795,16 @@ function renderGraphForce(content: Selection<SVGGElement, unknown, null, undefin
     .attr('r', VIS_NODE_R)
     .attr('fill', C.nodeFill)
     .attr('stroke', C.stroke)
-    .attr('stroke-width', 7)
+    .attr('stroke-width', 4)
     .attr('filter', 'url(#soft-node-shadow)')
 
   // 节点值文字
   nodeSel.append('text')
     .attr('text-anchor', 'middle')
     .attr('dy', 14)
-    .attr('font-size', 36)
-    .attr('font-weight', '800')
-    .attr('fill', C.text)
+    .attr('font-size', Math.max(26, VIS_NODE_R * 0.78))
+    .attr('font-weight', '600')
+    .attr('fill', C.nodeText)
     .attr('font-family', "Inter, 'Segoe UI', system-ui, sans-serif")
     .text(d => d.val)
 
@@ -808,11 +818,11 @@ function renderGraphForce(content: Selection<SVGGElement, unknown, null, undefin
     .text(d => `#${d.id}`)
 
   // 创建力仿真
-  graphSimulation = forceSimulation<GSimNode, GSimLink>(simNodes)
+  const simulation = forceSimulation<GSimNode, GSimLink>(simNodes)
     .force('link', forceLink<GSimNode, GSimLink>(simLinks).distance(190))
-    .force('charge', forceManyBody().strength(-720))
-    .force('center', forceCenter(w / 2, h / 2))
-    .force('collide', forceCollide(VIS_NODE_R + 22))
+    .force('charge', forceManyBody<GSimNode>().strength(-720))
+    .force('center', forceCenter<GSimNode>(w / 2, h / 2))
+    .force('collide', forceCollide<GSimNode>(VIS_NODE_R + 22))
     .on('tick', () => {
       linkSel
         .attr('x1', d => (d.source as GSimNode).x!)
@@ -829,10 +839,11 @@ function renderGraphForce(content: Selection<SVGGElement, unknown, null, undefin
 
       nodeSel.attr('transform', d => `translate(${d.x},${d.y})`)
     })
+  graphSimulation = simulation
 
   // 预热仿真到稳定
-  for (let i = 0; i < 120; i++) graphSimulation.tick()
-  graphSimulation.stop()
+  for (let i = 0; i < 120; i++) simulation.tick()
+  simulation.stop()
   // 手动触发最后一次 tick 更新
   linkSel
     .attr('x1', d => (d.source as GSimNode).x!)
@@ -851,10 +862,12 @@ function renderGraphForce(content: Selection<SVGGElement, unknown, null, undefin
 // ===== 渲染器: 矩阵网格 =====
 
 function renderMatrix(content: Selection<SVGGElement, unknown, null, undefined>, snap: TraceStep, preferredName = '') {
-  const preferred = preferredName ? snap.stack[preferredName] : undefined
+  const preferred = findStackEntryByDisplayName(snap.stack, preferredName)?.value
   const matVar = preferred && isArray(preferred)
     ? preferred as CArray
-    : Object.values(snap.stack).find(v => isArray(v) && (v as CArray).typeName.startsWith('int[')) as CArray | undefined
+    : preferredName
+      ? undefined
+      : Object.values(snap.stack).find(v => isArray(v) && (v as CArray).typeName.startsWith('int[')) as CArray | undefined
   if (!matVar) return
   const rows = matVar.elements
   const cellS = 36
@@ -1017,11 +1030,11 @@ function renderHashTable(content: Selection<SVGGElement, unknown, null, undefine
       let curId: number | null = b.targetId
       let entryY = startY + cellH + 10
       while (curId !== null) {
-        const entry = heap[curId]
+        const entry: HeapObject | undefined = heap[curId]
         if (!entry) break
-        const kf = entry.fields.find(f => f.name === 'key')
-        const vf = entry.fields.find(f => f.name === 'value')
-        const nf = entry.fields.find(f => f.name === 'next')
+        const kf: CField | undefined = entry.fields.find(f => f.name === 'key')
+        const vf: CField | undefined = entry.fields.find(f => f.name === 'value')
+        const nf: CField | undefined = entry.fields.find(f => f.name === 'next')
         const key = kf ? fmtVal(kf.value) : '?'
         const val = vf ? fmtVal(vf.value) : '?'
 
@@ -1069,7 +1082,7 @@ const LAYOUT_RENDERERS: Record<string, (content: Selection<SVGGElement, unknown,
 
 function layoutForSelectedObject(snap: TraceStep, preferredName: string, fallback: LayoutHint): LayoutHint {
   if (!preferredName) return fallback
-  const value = snap.stack[preferredName]
+  const value = findStackEntryByDisplayName(snap.stack, preferredName)?.value
   if (!value) return fallback
   if (isPointer(value)) {
     const target = value.targetId !== null ? snap.heap[value.targetId] : undefined
@@ -1080,7 +1093,7 @@ function layoutForSelectedObject(snap: TraceStep, preferredName: string, fallbac
   if (isArray(value)) {
     if (value.typeName.startsWith('GNode')) return 'graph_force'
     if (value.elements.some(isArray)) return 'matrix_grid'
-    const name = baseName(preferredName)
+    const name = stackBaseName(preferredName)
     if (name === 'stack') return 'stack_vertical'
     if (name === 'queue') return 'queue_horizontal'
     if (name === 'table' || isPointerArray(value)) return 'hash_table_grid'
@@ -1094,7 +1107,10 @@ function canRenderSnapshot(snap: TraceStep, hint: LayoutHint, selectedName: stri
   const heap = snap.heap || {}
 
   if (hint === 'tree_top_down') {
-    const heapArr = stack['heap'] && isArray(stack['heap']) ? stack['heap'] as CArray : undefined
+    const selected = findStackEntryByDisplayName(stack, selectedName)?.value
+    const heapArr = !selectedName || (selected && isArray(selected))
+      ? stack['heap'] && isArray(stack['heap']) ? stack['heap'] as CArray : undefined
+      : undefined
     const sizeVar = stack['size']
     if (heapArr && sizeVar && sizeVar.kind === 'int' && sizeVar.value > 0) return true
     const rootPtr = findStructurePtr(stack, heap, ['left', 'right'], ['root'], selectedName)
@@ -1104,18 +1120,21 @@ function canRenderSnapshot(snap: TraceStep, hint: LayoutHint, selectedName: stri
   if (hint === 'linked_list_horizontal') {
     const headInfo = findStructurePtr(stack, heap, ['next'], ['head'], selectedName)
     if (headInfo) return true
-    return Boolean(stack.head && (isPointer(stack.head) || isNull(stack.head)))
+    return !selectedName && Boolean(stack.head && (isPointer(stack.head) || isNull(stack.head)))
   }
 
   if (hint === 'array_horizontal') return Boolean(selectedVar(stack, selectedName, isArray))
   if (hint === 'matrix_grid') {
-    const preferred = selectedName ? stack[selectedName] : undefined
-    return Boolean((preferred && isArray(preferred)) || Object.values(stack).some(v => isArray(v) && (v as CArray).elements.some(isArray)))
+    const preferred = findStackEntryByDisplayName(stack, selectedName)?.value
+    return Boolean((preferred && isArray(preferred)) || (!selectedName && Object.values(stack).some(v => isArray(v) && (v as CArray).elements.some(isArray))))
   }
   if (hint === 'stack_vertical') return Boolean(namedVar(stack, selectedName, ['stack'], isArray))
   if (hint === 'queue_horizontal') return Boolean(namedVar(stack, selectedName, ['queue'], isArray))
   if (hint === 'hash_table_grid') return Boolean(namedVar(stack, selectedName, ['table'], isPointerArray))
-  if (hint === 'graph_force') return Object.values(stack).some(v => isArray(v) && (v as CArray).typeName.startsWith('GNode'))
+  if (hint === 'graph_force') {
+    const preferred = findStackEntryByDisplayName(stack, selectedName)?.value
+    return Boolean((preferred && isArray(preferred)) || (!selectedName && Object.values(stack).some(v => isArray(v) && (v as CArray).typeName.startsWith('GNode'))))
+  }
 
   return false
 }
@@ -1128,6 +1147,8 @@ export function useVizRenderer(
 
   let svg: Selection<SVGSVGElement, unknown, null, undefined> | null = null
   let zoomBehavior: ZoomBehavior<SVGSVGElement, unknown> | null = null
+  let resizeObserver: ResizeObserver | null = null
+  const stopWatchers: WatchStopHandle[] = []
 
   function initCanvas() {
     if (!svgRef.value || !containerRef.value) return
@@ -1194,19 +1215,31 @@ export function useVizRenderer(
 
   function setupWatchers() {
     if (containerRef.value) {
-      const observer = new ResizeObserver(() => { resize(); render() })
-      observer.observe(containerRef.value)
+      resizeObserver = new ResizeObserver(() => { resize(); render() })
+      resizeObserver.observe(containerRef.value)
     }
     // 步骤变化或 trace 变化时重绘
-    watch(() => store.currentStep, () => render(), { immediate: false })
-    watch(() => store.traceKey, () => { render() }, { immediate: false })
+    stopWatchers.push(watch(() => store.currentStep, () => render(), { immediate: false }))
+    stopWatchers.push(watch(() => store.traceKey, () => { render() }, { immediate: false }))
   }
 
   function start() {
+    stop()
     initCanvas()
     setupWatchers()
     render()
   }
 
-  return { start, render, resetZoom, resize }
+  function stop() {
+    resizeObserver?.disconnect()
+    resizeObserver = null
+    stopWatchers.splice(0).forEach(stopWatcher => stopWatcher())
+    graphSimulation?.stop()
+    graphSimulation = null
+    svg?.on('.zoom', null)
+    svg = null
+    zoomBehavior = null
+  }
+
+  return { start, render, resetZoom, resize, stop }
 }

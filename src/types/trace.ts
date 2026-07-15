@@ -114,6 +114,8 @@ export type TraceEvent = 'step_line' | 'call' | 'return' | 'exception';
 export interface TraceStep {
   /** 当前执行行号 (1-based) */
   line: number;
+  /** 当前执行的绝对源文件路径；单文件 trace 和内置演示可省略 */
+  sourcePath?: string;
   /** 事件类型 */
   event: TraceEvent;
   /** 函数名 */
@@ -134,6 +136,10 @@ export interface TraceStep {
 export interface CodeTrace {
   /** 源代码 */
   code: string;
+  /** 项目 trace 中参与执行的源文件内容，键为绝对路径 */
+  sources?: Record<string, string>;
+  /** trace 来源；缺省表示兼容旧版单文件 trace */
+  mode?: 'snippet' | 'project';
   /** 执行步骤列表 */
   trace: TraceStep[];
   /** 布局提示，用于选择渲染器 */

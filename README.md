@@ -1,22 +1,56 @@
-# Vue 3 + TypeScript + Vite
+# Visual4Code
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+Visual4Code visualizes the runtime state of common C/C++ data structures. It is available as a browser application during development and as a VS Code extension command for the active editor.
 
-Learn more about the recommended Project Setup and IDE Support in the [Vue Docs TypeScript Guide](https://vuejs.org/guide/typescript/overview.html#project-setup).
+## What it does
 
-## Visual4Code local backend
+- Renders arrays, matrices, linked lists, trees, graphs, stacks, queues, hash tables, and heaps.
+- Uses `g++` and `gdb` to capture user-code execution when both are available.
+- Falls back to static semantic inference when runtime tracing is unavailable.
+- Lets the user select a specific stack object for visualization across trace steps.
+- Builds and traces trusted multi-file Make projects from VS Code.
 
-The app now includes a local Node API for C/C++ code analysis and execution tracing.
+## Requirements
+
+- Node.js `^20.19.0 || >=22.12.0`
+- `g++` and `gdb` are optional, but required for runtime tracing.
+- VS Code `^1.90.0` is required for extension use.
+
+## Development
 
 ```bash
+npm ci
 npm run dev:api
 npm run dev
 ```
 
-The frontend proxies `/api/analyze` to `http://localhost:8787`. Paste C/C++ code in the left panel and click "分析代码" to generate a trace.
+The Vite development server proxies `/api/analyze` to the local API at `http://127.0.0.1:8787`.
 
-The right visualization panel includes an object selector. Leave it on "自动识别" to let Visual4Code choose the main structure, or pick a variable name such as `head`, `root`, `arr`, `nodes`, `stack` or `queue` to prioritize that object in the visualization.
+## Make project analysis in VS Code
 
-When `g++` and `gdb` are available, the backend compiles the code with debug symbols and uses GDB to step into user-defined functions while skipping system/library internals. It captures stack variables, global variables, arrays, structs, pointers and heap objects step by step. It then infers a layout such as array, linked list, tree, graph, stack, queue or heap from the captured memory graph.
+Use `Visual for Code: Analyze Project` for a multi-file C/C++ project. Configure its build target in workspace settings; Visual4Code runs the build command, then traces the configured executable with GDB.
 
-If compilation or GDB tracing fails, the backend falls back to semantic inference from C/C++ hints such as `struct` fields (`next`, `prev`, `left`, `right`, `adj`), function names (`push`, `pop`, `enqueue`, `dequeue`, `insertHeap`), variable names (`top`, `front`, `rear`, `heap`) and array dimensions.
+```json
+{
+  "visual4code.project.buildCommand": "make",
+  "visual4code.project.workingDirectory": "${workspaceFolder}",
+  "visual4code.project.executable": "${workspaceFolder}/build/app.exe",
+  "visual4code.project.arguments": []
+}
+```
+
+`executable` is required and must point to the program produced by the Make target. Build it with debug symbols and without optimization, for example `g++ -g -O0`. Project traces carry source paths so stepping can switch both the VS Code editor and the Webview code panel between source files.
+
+## Verification and packaging
+
+```bash
+npm test
+npm run build
+npm pack --dry-run
+```
+
+`npm run build` generates `dist/`, which is explicitly included in the package manifest together with the VS Code extension host and local analyzer. This keeps the packaged extension self-contained.
+
+## Security
+
+The API listens on `127.0.0.1` by default. Runtime tracing compiles and runs submitted code with the current user's permissions, so it must not be exposed to an untrusted network. Project analysis is disabled in untrusted VS Code workspaces. Use semantic mode or an external sandbox when analyzing untrusted code.

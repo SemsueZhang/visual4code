@@ -1,11 +1,12 @@
 import http from 'node:http'
 import { pathToFileURL } from 'node:url'
-import { mkdtemp, writeFile, rm } from 'node:fs/promises'
+import { mkdtemp, writeFile, rm, readFile, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { spawn } from 'node:child_process'
 
 const PORT = Number(process.env.VISUAL4CODE_API_PORT || 8787)
+const HOST = process.env.VISUAL4CODE_API_HOST || '127.0.0.1'
 const MAX_BODY_SIZE = 512 * 1024
 
 function jsonResponse(res, status, payload) {
@@ -13,9 +14,6 @@ function jsonResponse(res, status, payload) {
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Content-Length': Buffer.byteLength(body),
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
   })
   res.end(body)
 }
@@ -23,12 +21,15 @@ function jsonResponse(res, status, payload) {
 function readJsonBody(req) {
   return new Promise((resolve, reject) => {
     let raw = ''
+    let size = 0
     req.on('data', chunk => {
-      raw += chunk
-      if (raw.length > MAX_BODY_SIZE) {
+      size += chunk.length
+      if (size > MAX_BODY_SIZE) {
         reject(new Error('代码过大，请控制在 512KB 以内。'))
         req.destroy()
+        return
       }
+      raw += chunk
     })
     req.on('end', () => {
       try {
@@ -663,6 +664,15 @@ function inferLayout(trace) {
   return 'linked_list_horizontal'
 }
 
+function terminateProcess(child) {
+  if (!child.pid) return
+  if (process.platform === 'win32') {
+    spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true }).unref()
+    return
+  }
+  child.kill('SIGKILL')
+}
+
 function runCommand(command, args, options = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, {
@@ -672,35 +682,46 @@ function runCommand(command, args, options = {}) {
     })
     let stdout = ''
     let stderr = ''
-    const timeout = setTimeout(() => {
-      child.kill()
-      reject(new Error(`${command} 执行超时。`))
-    }, options.timeoutMs || 10000)
-    child.stdout.on('data', chunk => { stdout += chunk.toString('utf8') })
-    child.stderr.on('data', chunk => { stderr += chunk.toString('utf8') })
-    child.on('error', err => {
+    let finished = false
+    const settle = (callback, value) => {
+      if (finished) return
+      finished = true
       clearTimeout(timeout)
-      reject(err)
+      callback(value)
+    }
+    const timeout = setTimeout(() => {
+      terminateProcess(child)
+      settle(reject, new Error(`${command} 执行超时。`))
+    }, options.timeoutMs || 10000)
+    child.stdout?.on('data', chunk => { stdout += chunk.toString('utf8') })
+    child.stderr?.on('data', chunk => { stderr += chunk.toString('utf8') })
+    child.on('error', err => {
+      settle(reject, err)
     })
     child.on('close', code => {
-      clearTimeout(timeout)
-      resolve({ code, stdout, stderr })
+      settle(resolve, { code, stdout, stderr })
     })
   })
 }
 
-function createGdbTraceScript(sourcePath, outputPath) {
+function createGdbTraceScript({ sourcePath = '', workspaceRoot = '', outputPath, args = [] }) {
   const escapedSource = JSON.stringify(sourcePath.replace(/\\/g, '/'))
+  const escapedWorkspaceRoot = JSON.stringify(workspaceRoot.replace(/\\/g, '/'))
   const escapedOutput = JSON.stringify(outputPath.replace(/\\/g, '/'))
+  const escapedArgs = JSON.stringify(args.map(String))
   return `
 import gdb
 import json
 import re
+import os
+import shlex
 
 SOURCE = ${escapedSource}
+WORKSPACE_ROOT = ${escapedWorkspaceRoot}
 OUT = ${escapedOutput}
+ARGS = ${escapedArgs}
 MAX_STEPS = 420
-MAX_DEPTH = 4
+MAX_DEPTH = 8
 MAX_ARRAY = 80
 
 trace = []
@@ -716,6 +737,24 @@ def next_obj_id(addr):
         addr_to_id[key] = next_id
         next_id += 1
     return addr_to_id[key]
+
+def normalized_path(value):
+    if not value:
+        return ''
+    return os.path.normcase(os.path.normpath(str(value))).replace(chr(92), '/')
+
+SOURCE = normalized_path(SOURCE)
+WORKSPACE_ROOT = normalized_path(WORKSPACE_ROOT)
+
+def is_user_path(value):
+    path = normalized_path(value)
+    if not path:
+        return False
+    if SOURCE:
+        return path == SOURCE
+    if not WORKSPACE_ROOT:
+        return False
+    return path == WORKSPACE_ROOT or path.startswith(WORKSPACE_ROOT.rstrip('/') + '/')
 
 def type_name(t):
     try:
@@ -872,7 +911,7 @@ def user_call_stack_vars():
                 if not sal or not sal.symtab:
                     frame = frame.older()
                     continue
-                if not sal.symtab.fullname().replace('\\\\\\\\', '/').endswith(SOURCE.split('/')[-1]):
+                if not is_user_path(sal.symtab.fullname()):
                     frame = frame.older()
                     continue
                 name = frame.name() or 'frame'
@@ -897,14 +936,17 @@ def current_location():
     except Exception:
         return 1
 
-def in_user_source():
+def current_source_path():
     try:
         sal = gdb.selected_frame().find_sal()
-        if not sal or not sal.symtab:
-            return False
-        return sal.symtab.fullname().replace('\\\\\\\\', '/').endswith(SOURCE.split('/')[-1])
+        if sal and sal.symtab:
+            return normalized_path(sal.symtab.fullname())
     except Exception:
-        return False
+        pass
+    return ''
+
+def in_user_source():
+    return is_user_path(current_source_path())
 
 def current_func():
     try:
@@ -939,6 +981,7 @@ def snapshot(event='step_line'):
     line = current_location()
     trace.append({
         'line': line,
+        'sourcePath': current_source_path(),
         'event': event,
         'funcName': current_func(),
         'description': 'GDB trace: line %s' % line,
@@ -969,6 +1012,8 @@ try:
     gdb.execute('set pagination off')
     gdb.execute('set confirm off')
     gdb.execute('set print pretty off')
+    if ARGS:
+        gdb.execute('set args ' + ' '.join(shlex.quote(arg) for arg in ARGS))
     gdb.execute('break main')
     gdb.execute('run')
     if advance_user_step():
@@ -982,6 +1027,7 @@ try:
 except Exception as exc:
     trace.append({
         'line': 1,
+        'sourcePath': '',
         'event': 'exception',
         'funcName': 'gdb',
         'description': str(exc),
@@ -995,22 +1041,25 @@ with open(OUT, 'w', encoding='utf-8') as f:
 `
 }
 
-function normalizeExecutedTrace(code, rawTrace) {
-  const trace = hideUninitializedAllocatedFields(code, (rawTrace.trace || [])
+function normalizeExecutedTrace(code, rawTrace, { mode = 'snippet', titlePrefix = '真实执行追踪' } = {}) {
+  const mappedTrace = (rawTrace.trace || [])
     .filter(step => step && step.stack && step.heap && step.line > 0)
     .map(step => ({
       line: step.line,
+      sourcePath: typeof step.sourcePath === 'string' && step.sourcePath ? step.sourcePath : undefined,
       event: step.event === 'call' ? 'call' : step.event === 'exception' ? 'exception' : 'step_line',
       funcName: step.funcName || 'main',
       description: step.description || `执行到第 ${step.line} 行`,
       stack: step.stack || {},
       heap: step.heap || {},
       stdout: step.stdout || '',
-    })))
+    }))
+  const trace = code ? hideUninitializedAllocatedFields(code, mappedTrace) : mappedTrace
 
   const codeTrace = {
     code,
-    title: '真实执行追踪',
+    mode,
+    title: titlePrefix,
     layoutHint: 'linked_list_horizontal',
     trace: trace.length > 0 ? trace : [{
       line: 1,
@@ -1023,7 +1072,7 @@ function normalizeExecutedTrace(code, rawTrace) {
     }],
   }
   codeTrace.layoutHint = inferLayout(codeTrace)
-  codeTrace.title = `真实执行追踪 · ${layoutTitle(codeTrace.layoutHint)}`
+  codeTrace.title = `${titlePrefix} · ${layoutTitle(codeTrace.layoutHint)}`
   return codeTrace
 }
 
@@ -1060,17 +1109,76 @@ function hasUsefulRuntimeTrace(trace) {
   ))
 }
 
+function findFullWidthPunctuationInCode(code) {
+  const replacements = new Map([
+    ['；', ';'],
+    ['，', ','],
+    ['（', '('],
+    ['）', ')'],
+    ['｛', '{'],
+    ['｝', '}'],
+    ['［', '['],
+    ['］', ']'],
+    ['“', '"'],
+    ['”', '"'],
+    ['‘', "'"],
+    ['’', "'"],
+  ])
+
+  for (const { text, line } of sourceLines(code)) {
+    let quote = null
+    let escaped = false
+    const codePart = text.replace(/\/\/.*$/, '')
+    for (let i = 0; i < codePart.length; i++) {
+      const ch = codePart[i]
+      if (quote) {
+        if (escaped) {
+          escaped = false
+        } else if (ch === '\\') {
+          escaped = true
+        } else if (ch === quote) {
+          quote = null
+        }
+        continue
+      }
+      if (ch === '"' || ch === "'") {
+        quote = ch
+        continue
+      }
+      if (replacements.has(ch)) {
+        return { ch, replacement: replacements.get(ch), line, column: i + 1 }
+      }
+    }
+  }
+
+  return null
+}
+
+function assertNoFullWidthPunctuation(code) {
+  const hit = findFullWidthPunctuationInCode(code)
+  if (!hit) return
+  throw new Error(`检测到中文全角符号 "${hit.ch}"（第 ${hit.line} 行，第 ${hit.column} 列）。C/C++ 代码里请改成英文半角符号 "${hit.replacement}"。`)
+}
+
 function collectPointerFieldInitialization(code) {
   const records = []
   const allocations = new Map()
   let currentFunc = 'global'
+  let pendingFunc = null
   let braceDepth = 0
 
   for (const { text, line } of sourceLines(code)) {
     const clean = text.replace(/\/\/.*$/, '')
-    const funcMatch = clean.match(/\b(?:void|int|long|short|float|double|bool|char|[A-Za-z_]\w*\s*\*?)\s+([A-Za-z_]\w*)\s*\([^;]*\)\s*\{/)
+    const funcMatch = clean.match(/^\s*(?:[\w:<>~]+\s+)+[*&\s]*([A-Za-z_]\w*)\s*\([^;]*\)\s*(?:\{|$)/)
     if (funcMatch && !['if', 'for', 'while', 'switch'].includes(funcMatch[1])) {
-      currentFunc = funcMatch[1]
+      pendingFunc = funcMatch[1]
+      if (clean.includes('{')) {
+        currentFunc = pendingFunc
+        pendingFunc = null
+      }
+    } else if (pendingFunc && clean.includes('{')) {
+      currentFunc = pendingFunc
+      pendingFunc = null
     }
 
     const allocMatch = clean.match(/\b([A-Za-z_]\w*)\s*=\s*(?:\([^)]*\)\s*)?(?:malloc\s*\(|calloc\s*\(|new\s+[A-Za-z_]\w*)/)
@@ -1103,8 +1211,29 @@ function collectPointerFieldInitialization(code) {
   return records
 }
 
+const COMMON_UNINITIALIZED_INT_VALUES = new Set([
+  -1163005939, // 0xBAADF00D
+  -858993460, // 0xCCCCCCCC
+  -842150451, // 0xCDCDCDCD
+  -572662307, // 0xDDDDDDDD
+])
+
+function hideKnownUninitializedScalarValues(trace) {
+  for (const step of trace) {
+    for (const obj of Object.values(step.heap || {})) {
+      for (const field of obj.fields || []) {
+        if (field.value?.kind === 'int' && COMMON_UNINITIALIZED_INT_VALUES.has(field.value.value)) {
+          field.value = { kind: 'uninitialized' }
+        }
+      }
+    }
+  }
+  return trace
+}
+
 function hideUninitializedAllocatedFields(code, trace) {
   const fieldInitializations = collectPointerFieldInitialization(code)
+  hideKnownUninitializedScalarValues(trace)
   if (fieldInitializations.length === 0) return trace
 
   for (const step of trace) {
@@ -1145,7 +1274,7 @@ async function analyzeCodeByExecution(code) {
       throw new Error(`编译失败：${compile.stderr || compile.stdout}`)
     }
 
-    await writeFile(gdbScriptPath, createGdbTraceScript(sourcePath, outPath), 'utf8')
+    await writeFile(gdbScriptPath, createGdbTraceScript({ sourcePath, outputPath: outPath }), 'utf8')
     const debug = await runCommand('gdb', [
       '--batch',
       '-q',
@@ -1157,9 +1286,65 @@ async function analyzeCodeByExecution(code) {
       throw new Error(`GDB 追踪失败：${debug.stderr || debug.stdout}`)
     }
 
-    const { readFile } = await import('node:fs/promises')
     const raw = JSON.parse(await readFile(outPath, 'utf8'))
     return normalizeNullPointersInHeap(normalizeExecutedTrace(code, raw))
+  } finally {
+    await rm(workDir, { recursive: true, force: true })
+  }
+}
+
+export async function analyzeProject({ workspaceRoot, executablePath, args = [] } = {}) {
+  if (typeof workspaceRoot !== 'string' || !workspaceRoot.trim()) {
+    throw new Error('项目分析需要工作区根目录。')
+  }
+  if (typeof executablePath !== 'string' || !executablePath.trim()) {
+    throw new Error('项目分析需要已构建的可执行文件路径。')
+  }
+  if (!Array.isArray(args) || args.some(arg => typeof arg !== 'string')) {
+    throw new Error('项目运行参数必须是字符串数组。')
+  }
+
+  const projectRoot = resolve(workspaceRoot)
+  const executable = resolve(projectRoot, executablePath)
+  let executableInfo
+  try {
+    executableInfo = await stat(executable)
+  } catch {
+    throw new Error(`未找到项目可执行文件：${executable}`)
+  }
+  if (!executableInfo.isFile()) {
+    throw new Error(`项目可执行文件不是普通文件：${executable}`)
+  }
+
+  const workDir = await mkdtemp(join(tmpdir(), 'visual4code-project-'))
+  const gdbScriptPath = join(workDir, 'trace.py')
+  const outPath = join(workDir, 'trace.json')
+  try {
+    await writeFile(gdbScriptPath, createGdbTraceScript({
+      workspaceRoot: projectRoot,
+      outputPath: outPath,
+      args,
+    }), 'utf8')
+    const debug = await runCommand('gdb', [
+      '--batch',
+      '-q',
+      executable,
+      '-x',
+      gdbScriptPath,
+    ], { cwd: projectRoot, timeoutMs: 30000 })
+    if (debug.code !== 0) {
+      throw new Error(`GDB 项目追踪失败：${debug.stderr || debug.stdout}`)
+    }
+
+    const raw = JSON.parse(await readFile(outPath, 'utf8'))
+    const capturedUserStep = (raw.trace || []).some(step => step?.sourcePath && step.event !== 'exception')
+    if (!capturedUserStep) {
+      throw new Error('GDB 未捕获到项目源文件的执行步骤。请确认可执行文件使用 -g -O0 构建，且包含 main 函数。')
+    }
+    return normalizeNullPointersInHeap(normalizeExecutedTrace('', raw, {
+      mode: 'project',
+      titlePrefix: '项目真实执行追踪',
+    }))
   } finally {
     await rm(workDir, { recursive: true, force: true })
   }
@@ -1201,6 +1386,7 @@ export async function analyzeCode(code, options = {}) {
   if (!code || !code.trim()) {
     throw new Error('请先粘贴需要可视化的 C/C++ 代码。')
   }
+  assertNoFullWidthPunctuation(code)
 
   const structs = parseStructs(code)
   const hints = semanticHints(code, structs)
@@ -1219,13 +1405,8 @@ export async function analyzeCode(code, options = {}) {
   return analyzeCodeBySemantics(code)
 }
 
-export function createServer() {
+export function createServer({ analyze = analyzeCode } = {}) {
   return http.createServer(async (req, res) => {
-  if (req.method === 'OPTIONS') {
-    jsonResponse(res, 204, {})
-    return
-  }
-
   if (req.method === 'GET' && req.url === '/api/health') {
     jsonResponse(res, 200, { ok: true })
     return
@@ -1234,7 +1415,7 @@ export function createServer() {
   if (req.method === 'POST' && req.url === '/api/analyze') {
     try {
       const body = await readJsonBody(req)
-      jsonResponse(res, 200, await analyzeCode(String(body.code || '')))
+      jsonResponse(res, 200, await analyze(String(body.code || '')))
     } catch (err) {
       jsonResponse(res, 400, { error: err instanceof Error ? err.message : '分析失败。' })
     }
@@ -1246,7 +1427,7 @@ export function createServer() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  createServer().listen(PORT, () => {
-    console.log(`visual4code API listening on http://localhost:${PORT}`)
+  createServer().listen(PORT, HOST, () => {
+    console.log(`visual4code API listening on http://${HOST}:${PORT}`)
   })
 }

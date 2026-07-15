@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Test fixture build outputs
+tests/fixtures/**/build/

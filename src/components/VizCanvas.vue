@@ -17,20 +17,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref, onBeforeUnmount, onMounted } from 'vue'
 import { useVizRenderer } from '../composables/useVizRenderer'
 import { usePlayerStore } from '../stores/usePlayerStore'
+import { collectVisualizableStackNames } from '../utils/traceSelection'
 
 const containerRef = ref<HTMLDivElement | null>(null)
 const svgRef = ref<SVGSVGElement | null>(null)
 const store = usePlayerStore()
 
-const { start, resetZoom } = useVizRenderer(svgRef, containerRef)
+const { start, resetZoom, stop } = useVizRenderer(svgRef, containerRef)
 
 const objectOptions = computed(() => {
-  return Object.entries(store.currentSnapshot.stack)
-    .filter(([, value]) => ['array', 'struct', 'pointer'].includes(value.kind))
-    .map(([name]) => name)
+  return collectVisualizableStackNames(store.trace.trace)
 })
 
 function onObjectChange(event: Event) {
@@ -39,6 +38,10 @@ function onObjectChange(event: Event) {
 
 onMounted(() => {
   start()
+})
+
+onBeforeUnmount(() => {
+  stop()
 })
 </script>
 

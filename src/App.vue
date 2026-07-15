@@ -9,14 +9,16 @@
         </select>
       </div>
       <div v-else class="vscode-actions">
-        <button class="analyze-current-btn" @click="analyzeCurrentEditor">分析当前文件</button>
+        <button class="analyze-current-btn" @click="requestAnalysis">
+          {{ isProjectTrace ? '重新分析项目' : '分析当前文件' }}
+        </button>
         <span class="vscode-status">{{ vscodeStatus }}</span>
       </div>
     </header>
 
     <div class="app-body" :class="{ 'vscode-body': isVsCodeMode }">
       <div class="panel-left">
-        <CodePanel v-if="!isVsCodeMode" />
+        <CodePanel :readonly="isVsCodeMode" />
       </div>
       <div class="panel-right">
         <VizCanvas />
@@ -28,7 +30,7 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import CodePanel from './components/CodePanel.vue'
 import VizCanvas from './components/VizCanvas.vue'
 import StepControls from './components/StepControls.vue'
@@ -60,6 +62,7 @@ declare global {
 
 const isVsCodeMode = Boolean(window.__VISUAL4CODE_VSCODE__)
 const vscodeStatus = ref('等待分析当前 VS Code 文件')
+const isProjectTrace = computed(() => store.trace.mode === 'project')
 
 interface DemoItem {
   key: string
@@ -96,8 +99,10 @@ function postToVsCode(message: unknown) {
   window.__VISUAL4CODE_API__?.postMessage(message)
 }
 
-function analyzeCurrentEditor() {
-  vscodeStatus.value = '正在请求 VS Code 分析当前文件...'
+function requestAnalysis() {
+  vscodeStatus.value = isProjectTrace.value
+    ? '正在请求 VS Code 重新构建并分析项目...'
+    : '正在请求 VS Code 分析当前文件...'
   postToVsCode({ type: 'requestAnalyze' })
 }
 
@@ -108,7 +113,12 @@ function handleVsCodeMessage(event: MessageEvent) {
   if (message.type === 'loadTrace' && message.trace) {
     store.loadTrace(message.trace)
     vscodeStatus.value = `${message.trace.title || '分析完成'}，共 ${message.trace.trace?.length || 0} 步`
-    postToVsCode({ type: 'stepChanged', line: store.currentLine, step: store.currentStep })
+    postToVsCode({
+      type: 'stepChanged',
+      sourcePath: store.currentSourcePath,
+      line: store.currentLine,
+      step: store.currentStep,
+    })
   }
 
   if (message.type === 'status') {
@@ -131,9 +141,9 @@ onBeforeUnmount(() => {
   window.removeEventListener('message', handleVsCodeMessage)
 })
 
-watch(() => store.currentLine, line => {
+watch(() => [store.currentSourcePath, store.currentLine] as const, ([sourcePath, line]) => {
   if (!isVsCodeMode) return
-  postToVsCode({ type: 'stepChanged', line, step: store.currentStep })
+  postToVsCode({ type: 'stepChanged', sourcePath, line, step: store.currentStep })
 })
 </script>
 
@@ -247,11 +257,4 @@ watch(() => store.currentLine, line => {
   overflow: hidden;
 }
 
-.vscode-body .panel-left {
-  display: none;
-}
-
-.vscode-body .panel-right {
-  flex: 1 1 100%;
-}
 </style>

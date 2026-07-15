@@ -3,6 +3,15 @@ import { ref, computed } from 'vue'
 import type { CodeTrace, TraceStep } from '../types/trace'
 import linkedListTrace from '../data/linked-list.json'
 
+const EMPTY_SNAPSHOT: TraceStep = {
+  line: 1,
+  event: 'step_line',
+  funcName: 'main',
+  stack: {},
+  heap: {},
+  stdout: '',
+}
+
 export const usePlayerStore = defineStore('player', () => {
   // ===== 状态 =====
 
@@ -34,11 +43,20 @@ export const usePlayerStore = defineStore('player', () => {
 
   /** 当前步骤的快照 */
   const currentSnapshot = computed<TraceStep>(() => {
-    return trace.value.trace[currentStep.value]
+    return trace.value.trace[currentStep.value] ?? EMPTY_SNAPSHOT
   })
 
   /** 源代码 */
   const code = computed(() => trace.value.code)
+
+  /** 当前步骤所在的源文件路径（项目 trace 可用） */
+  const currentSourcePath = computed(() => currentSnapshot.value.sourcePath)
+
+  /** 当前步骤应显示的源码；缺失时保持旧版 code 字段兼容 */
+  const currentCode = computed(() => {
+    const sourcePath = currentSourcePath.value
+    return sourcePath ? trace.value.sources?.[sourcePath] ?? trace.value.code : trace.value.code
+  })
 
   /** 当前行号 */
   const currentLine = computed(() => currentSnapshot.value.line)
@@ -51,7 +69,7 @@ export const usePlayerStore = defineStore('player', () => {
 
   /** 进度百分比 */
   const progress = computed(() =>
-    totalSteps.value > 0
+    totalSteps.value > 1
       ? Math.round((currentStep.value / (totalSteps.value - 1)) * 100)
       : 0
   )
@@ -157,6 +175,8 @@ export const usePlayerStore = defineStore('player', () => {
     totalSteps,
     currentSnapshot,
     code,
+    currentCode,
+    currentSourcePath,
     currentLine,
     hasPrev,
     hasNext,
